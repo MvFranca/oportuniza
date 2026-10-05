@@ -1,0 +1,220 @@
+"use client";
+
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { CheckCircle2Icon } from "lucide-react";
+
+import { describedByIds, Field, SubmitButton } from "@/components/forms/field";
+import { useAppData } from "@/components/providers/app-data-provider";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  ACCESSIBILITY_CRITERIA,
+  type AccessibilityCriterionId,
+  type ContractType,
+  type WorkModality,
+} from "@/types/domain";
+
+const schema = z.object({
+  title: z.string().trim().min(3, "Informe o cargo da vaga."),
+  location: z.string().trim().min(2, "Informe o local."),
+  modality: z.enum(["presencial", "hibrido", "remoto"]),
+  contractType: z.enum(["clt", "estagio", "pj"]),
+  salary: z.string().trim().min(3, "Informe a faixa salarial ou a bolsa."),
+  summary: z.string().trim().min(16, "Descreva a vaga de forma objetiva."),
+  activities: z.string().trim().min(8, "Liste ao menos uma atividade."),
+  requirements: z.string().trim().min(8, "Liste ao menos um requisito."),
+  criteria: z
+    .array(z.string())
+    .min(1, "Informe os critérios de acessibilidade atendidos."),
+});
+
+type FormValues = z.infer<typeof schema>;
+
+export function PublishJobForm() {
+  const { publishJob, currentCompany } = useAppData();
+  const [publishedTitle, setPublishedTitle] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      title: "",
+      location: currentCompany
+        ? `${currentCompany.city}, ${currentCompany.state}`
+        : "",
+      modality: "hibrido",
+      contractType: "clt",
+      salary: "",
+      summary: "",
+      activities: "",
+      requirements: "",
+      criteria: [],
+    },
+  });
+
+  function onSubmit(values: FormValues) {
+    const job = publishJob({
+      ...values,
+      modality: values.modality as WorkModality,
+      contractType: values.contractType as ContractType,
+      criteria: values.criteria as AccessibilityCriterionId[],
+    });
+    setPublishedTitle(job.title);
+    reset();
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5" noValidate>
+      {publishedTitle ? (
+        <Alert className="border-emerald-300 bg-emerald-50 p-4">
+          <CheckCircle2Icon className="text-emerald-700" />
+          <AlertTitle>Vaga publicada</AlertTitle>
+          <AlertDescription>
+            A vaga {publishedTitle} já aparece na busca. Os critérios desta vaga
+            e as adaptações já oferecidas pela empresa ficam visíveis no
+            anúncio.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <Field
+        id="vaga-titulo"
+        label="Cargo"
+        error={errors.title?.message}
+        required
+      >
+        <Input id="vaga-titulo" className="h-11" {...register("title")} />
+      </Field>
+      <Field
+        id="vaga-local"
+        label="Local"
+        error={errors.location?.message}
+        required
+      >
+        <Input id="vaga-local" className="h-11" {...register("location")} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field id="vaga-modalidade" label="Modalidade" required>
+          <select
+            id="vaga-modalidade"
+            className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+            {...register("modality")}
+          >
+            <option value="presencial">Presencial</option>
+            <option value="hibrido">Híbrido</option>
+            <option value="remoto">Remoto</option>
+          </select>
+        </Field>
+        <Field id="vaga-contrato" label="Tipo de contrato" required>
+          <select
+            id="vaga-contrato"
+            className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+            {...register("contractType")}
+          >
+            <option value="clt">CLT</option>
+            <option value="estagio">Estágio</option>
+            <option value="pj">PJ</option>
+          </select>
+        </Field>
+      </div>
+      <Field
+        id="vaga-salario"
+        label="Faixa salarial"
+        error={errors.salary?.message}
+        required
+      >
+        <Input id="vaga-salario" className="h-11" {...register("salary")} />
+      </Field>
+      <Field
+        id="vaga-resumo"
+        label="Resumo da vaga"
+        error={errors.summary?.message}
+        required
+      >
+        <Textarea id="vaga-resumo" rows={3} {...register("summary")} />
+      </Field>
+      <Field
+        id="vaga-atividades"
+        label="Atividades"
+        hint="Uma atividade por linha."
+        error={errors.activities?.message}
+        required
+      >
+        <Textarea
+          id="vaga-atividades"
+          rows={4}
+          aria-describedby={describedByIds(
+            "vaga-atividades",
+            true,
+            Boolean(errors.activities),
+          )}
+          {...register("activities")}
+        />
+      </Field>
+      <Field
+        id="vaga-requisitos"
+        label="Requisitos"
+        hint="Um requisito por linha."
+        error={errors.requirements?.message}
+        required
+      >
+        <Textarea
+          id="vaga-requisitos"
+          rows={4}
+          aria-describedby={describedByIds(
+            "vaga-requisitos",
+            true,
+            Boolean(errors.requirements),
+          )}
+          {...register("requirements")}
+        />
+      </Field>
+
+      <fieldset className="grid gap-3 rounded-xl border border-border p-4">
+        <legend className="px-1 text-base font-medium">
+          Critérios de acessibilidade atendidos
+        </legend>
+        <p className="text-sm text-muted-foreground">
+          Essas informações ficam visíveis no anúncio, junto com as adaptações
+          já cadastradas da empresa, e alimentam o matching.
+        </p>
+        {ACCESSIBILITY_CRITERIA.map((criterion) => (
+          <label
+            key={criterion.id}
+            htmlFor={`vaga-crit-${criterion.id}`}
+            className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted"
+          >
+            <input
+              id={`vaga-crit-${criterion.id}`}
+              type="checkbox"
+              value={criterion.id}
+              className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+              {...register("criteria")}
+            />
+            <span>
+              <span className="block font-medium">{criterion.label}</span>
+              <span className="block text-sm text-muted-foreground">
+                {criterion.description}
+              </span>
+            </span>
+          </label>
+        ))}
+        {errors.criteria ? (
+          <p role="alert" className="text-sm text-destructive">
+            {errors.criteria.message}
+          </p>
+        ) : null}
+      </fieldset>
+
+      <SubmitButton disabled={isSubmitting}>Publicar vaga</SubmitButton>
+    </form>
+  );
+}
