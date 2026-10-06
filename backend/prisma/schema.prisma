@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkModality {
+  presencial
+  hibrido
+  remoto
+}
+
+enum ContractType {
+  clt
+  estagio
+  pj
+}
+
+enum ApplicationStatus {
+  recebida
+  em_analise
+  entrevista
+  recusada
+  contratada
+}
+
+model Candidate {
+  id           String          @id @default(cuid())
+  name         String
+  email        String          @unique
+  phone        String
+  city         String
+  about        String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  needs        CandidateNeed[]
+  applications Application[]
+}
+
+model Company {
+  id              String                  @id @default(cuid())
+  name            String
+  city            String
+  state           String
+  about           String
+  email           String                  @unique
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+  accessibility   CompanyAccessibility[]
+  jobs            Job[]
+}
+
+model AccessibilityCriterion {
+  id                   String                  @id
+  label                String
+  description          String
+  candidateNeeds       CandidateNeed[]
+  companyAccessibility CompanyAccessibility[]
+  jobCriteria          JobCriterion[]
+}
+
+model CandidateNeed {
+  candidateId String
+  criterionId String
+  candidate   Candidate               @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  criterion   AccessibilityCriterion  @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@id([candidateId, criterionId])
+}
+
+model CompanyAccessibility {
+  companyId   String
+  criterionId String
+  company     Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  criterion   AccessibilityCriterion  @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, criterionId])
+}
+
+model Job {
+  id           String         @id @default(cuid())
+  slug         String         @unique
+  title        String
+  companyId    String
+  company      Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  location     String
+  modality     WorkModality
+  contractType ContractType
+  salary       String
+  summary      String
+  activities   String[]
+  requirements String[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  criteria     JobCriterion[]
+  applications Application[]
+}
+
+model JobCriterion {
+  jobId       String
+  criterionId String
+  job         Job                    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  criterion   AccessibilityCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@id([jobId, criterionId])
+}
+
+model Application {
+  id            String            @id @default(cuid())
+  jobId         String
+  job           Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidateId   String?
+  candidate     Candidate?        @relation(fields: [candidateId], references: [id], onDelete: SetNull)
+  candidateName String
+  email         String
+  phone         String
+  presentation  String
+  status        ApplicationStatus @default(recebida)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+}

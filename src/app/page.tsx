@@ -45,7 +45,7 @@ export default function HomePage() {
 
   return (
     <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 py-10">
-      <section className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary to-sky-400 text-primary-foreground">
+      <section className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-primary to-primary-deep text-primary-foreground">
         <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.4fr_0.8fr] lg:items-center">
           <div className="grid gap-5">
             <p className="w-fit rounded-full bg-black/15 px-3 py-1 text-sm">
@@ -65,7 +65,7 @@ export default function HomePage() {
                 href="/vagas"
                 className={cn(
                   buttonVariants({ size: "lg" }),
-                  "h-11 bg-card px-5 text-foreground hover:bg-card/90",
+                  "hero-focus h-11 bg-card px-5 text-foreground transition-none hover:bg-card/90",
                 )}
               >
                 <SearchIcon />
@@ -75,7 +75,7 @@ export default function HomePage() {
                 href="/cadastro/empresa"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
-                  "h-11 border-primary-foreground/40 bg-transparent px-5 text-primary-foreground hover:bg-black/10",
+                  "hero-focus h-11 border-primary-foreground/40 bg-transparent px-5 text-primary-foreground transition-none hover:bg-black/10",
                 )}
               >
                 Sou empresa e quero publicar
@@ -133,7 +133,10 @@ export default function HomePage() {
               Baseado no perfil de demonstração de {candidate.name}.
             </p>
           </div>
-          <Link href="/vagas" className={cn(buttonVariants({ variant: "ghost" }))}>
+          <Link
+            href="/vagas"
+            className={cn(buttonVariants({ variant: "ghost" }))}
+          >
             Ver todas as vagas
           </Link>
         </div>
@@ -142,7 +145,9 @@ export default function HomePage() {
             <JobCard
               key={job.id}
               job={job}
-              company={companies.find((company) => company.id === job.companyId)}
+              company={companies.find(
+                (company) => company.id === job.companyId,
+              )}
               candidateNeeds={candidate.needs}
             />
           ))}
