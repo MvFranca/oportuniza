@@ -105,7 +105,7 @@ export function PublishJobForm() {
         <Field id="vaga-modalidade" label="Modalidade" required>
           <select
             id="vaga-modalidade"
-            className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+            className="h-11 w-full rounded-lg border border-input bg-white px-2.5 text-base focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 high-contrast:bg-black high-contrast:text-white md:text-sm"
             {...register("modality")}
           >
             <option value="presencial">Presencial</option>
@@ -116,7 +116,7 @@ export function PublishJobForm() {
         <Field id="vaga-contrato" label="Tipo de contrato" required>
           <select
             id="vaga-contrato"
-            className="h-11 w-full rounded-lg border border-input bg-transparent px-2.5 text-base focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
+            className="h-11 w-full rounded-lg border border-input bg-white px-2.5 text-base focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 high-contrast:bg-black high-contrast:text-white md:text-sm"
             {...register("contractType")}
           >
             <option value="clt">CLT</option>
