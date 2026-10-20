@@ -8,10 +8,9 @@ import {
   SearchIcon,
 } from "lucide-react";
 
-import { JobCard } from "@/components/jobs/job-card";
 import { useAppData } from "@/components/providers/app-data-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { buttonVariants } from "@/components/ui/button";
-import { sortJobsByCompatibility } from "@/lib/matching";
 import { cn } from "@/lib/utils";
 import { ACCESSIBILITY_CRITERIA } from "@/types/domain";
 
@@ -37,11 +36,12 @@ const FEATURES = [
 ];
 
 export default function HomePage() {
-  const { jobs, companies, candidate } = useAppData();
-  const recommended = sortJobsByCompatibility(jobs, candidate.needs).slice(
-    0,
-    3,
-  );
+  const { jobs, companies } = useAppData();
+  const { user } = useSession();
+  const vagasHref =
+    user?.role === "candidato" ? "/vagas" : "/entrar?destino=/vagas";
+  const empresaHref =
+    user?.role === "empresa" ? "/empresa" : "/entrar?destino=/empresa";
 
   return (
     <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 py-10">
@@ -62,7 +62,7 @@ export default function HomePage() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
-                href="/vagas"
+                href={vagasHref}
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "hero-focus h-11 bg-card px-5 text-foreground transition-none hover:bg-card/90",
@@ -72,7 +72,7 @@ export default function HomePage() {
                 Buscar vagas
               </Link>
               <Link
-                href="/cadastro/empresa"
+                href={empresaHref}
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
                   "hero-focus h-11 border-primary-foreground/40 bg-transparent px-5 text-primary-foreground transition-none hover:bg-black/10",
@@ -85,7 +85,7 @@ export default function HomePage() {
           <dl className="grid gap-5 rounded-3xl bg-black/10 p-6">
             <div>
               <dt className="text-sm text-primary-foreground/80">
-                Vagas publicadas no protótipo
+                Vagas anunciadas
               </dt>
               <dd className="text-4xl font-bold">{jobs.length}</dd>
             </div>
@@ -123,35 +123,6 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <section className="mt-12 grid gap-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-bold">Vagas recomendadas para você</h2>
-            <p className="text-muted-foreground">
-              Baseado no perfil de demonstração de {candidate.name}.
-            </p>
-          </div>
-          <Link
-            href="/vagas"
-            className={cn(buttonVariants({ variant: "ghost" }))}
-          >
-            Ver todas as vagas
-          </Link>
-        </div>
-        <div className="grid gap-4">
-          {recommended.map((job) => (
-            <JobCard
-              key={job.id}
-              job={job}
-              company={companies.find(
-                (company) => company.id === job.companyId,
-              )}
-              candidateNeeds={candidate.needs}
-            />
-          ))}
-        </div>
       </section>
     </main>
   );
