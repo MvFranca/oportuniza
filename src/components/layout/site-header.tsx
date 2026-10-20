@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MenuIcon, UsersIcon } from "lucide-react";
 
+import { useSession } from "@/components/providers/session-provider";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
@@ -14,13 +15,28 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Início" },
-  { href: "/vagas", label: "Vagas" },
-  { href: "/candidaturas", label: "Minhas candidaturas" },
-  { href: "/empresa", label: "Área da empresa" },
-  { href: "/cadastro/candidato", label: "Criar conta" },
-] as const;
+function navForRole(role: "candidato" | "empresa" | null) {
+  if (role === "candidato") {
+    return [
+      { href: "/", label: "Início" },
+      { href: "/vagas", label: "Vagas" },
+      { href: "/candidaturas", label: "Minhas candidaturas" },
+    ];
+  }
+
+  if (role === "empresa") {
+    return [
+      { href: "/", label: "Início" },
+      { href: "/empresa", label: "Área da empresa" },
+    ];
+  }
+
+  return [
+    { href: "/", label: "Início" },
+    { href: "/entrar", label: "Entrar" },
+    { href: "/cadastro/candidato", label: "Criar conta" },
+  ];
+}
 
 function isActivePath(pathname: string, href: string) {
   if (href === "/") {
@@ -32,6 +48,8 @@ function isActivePath(pathname: string, href: string) {
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { user, logout } = useSession();
+  const navItems = navForRole(user?.role ?? null);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
@@ -51,7 +69,7 @@ export function SiteHeader() {
           aria-label="Navegação principal"
           className="hidden items-center gap-1 lg:flex"
         >
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = isActivePath(pathname, item.href);
 
             return (
@@ -68,6 +86,17 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          {user ? (
+            <button
+              type="button"
+              className="rounded-full px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+              onClick={() => {
+                void logout();
+              }}
+            >
+              Sair
+            </button>
+          ) : null}
         </nav>
 
         <Sheet>
@@ -85,7 +114,7 @@ export function SiteHeader() {
               <SheetTitle>Menu</SheetTitle>
             </SheetHeader>
             <nav aria-label="Menu móvel" className="mt-4 grid gap-2">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -98,6 +127,20 @@ export function SiteHeader() {
                   {item.label}
                 </Link>
               ))}
+              {user ? (
+                <button
+                  type="button"
+                  className={cn(
+                    buttonVariants({ variant: "ghost" }),
+                    "h-11 justify-start",
+                  )}
+                  onClick={() => {
+                    void logout();
+                  }}
+                >
+                  Sair
+                </button>
+              ) : null}
             </nav>
           </SheetContent>
         </Sheet>

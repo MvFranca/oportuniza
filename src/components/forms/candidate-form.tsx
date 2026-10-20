@@ -1,32 +1,37 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CheckCircle2Icon } from "lucide-react";
 
 import { describedByIds, Field, SubmitButton } from "@/components/forms/field";
 import { FormErrorSummary } from "@/components/forms/form-error-summary";
 import { useAppData } from "@/components/providers/app-data-provider";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useSession } from "@/components/providers/session-provider";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { registerCandidate } from "@/lib/auth-client";
+import { collectFormErrors, focusFirstInvalidField } from "@/lib/form-a11y";
 import {
-  collectFormErrors,
-  focusFirstInvalidField,
-} from "@/lib/form-a11y";
-import { ACCESSIBILITY_CRITERIA } from "@/types/domain";
+  ACCESSIBILITY_CRITERIA,
+  type AccessibilityCriterionId,
+} from "@/types/domain";
 
 const schema = z.object({
   name: z.string().trim().min(3, "Informe o nome completo."),
   email: z.string().trim().email("Informe um e-mail válido."),
+  password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres."),
   phone: z.string().trim().min(8, "Informe um telefone com DDD."),
   city: z.string().trim().min(2, "Informe a cidade."),
   about: z.string().trim().min(10, "Conte um pouco sobre você."),
   needs: z
     .array(z.string())
     .min(1, "Selecione ao menos uma necessidade de acessibilidade."),
+  consent: z.boolean().refine((value) => value, {
+    message: "É preciso autorizar o uso dos dados para criar a conta.",
+  }),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -36,6 +41,7 @@ const FIRST_NEED_ID = `need-${ACCESSIBILITY_CRITERIA[0].id}`;
 const FIELDS = [
   { name: "name", id: "candidato-nome", label: "Nome completo" },
   { name: "email", id: "candidato-email", label: "E-mail" },
+  { name: "password", id: "candidato-senha", label: "Senha" },
   { name: "phone", id: "candidato-telefone", label: "Telefone" },
   { name: "city", id: "candidato-cidade", label: "Cidade" },
   { name: "about", id: "candidato-sobre", label: "Sobre você" },
@@ -44,18 +50,18 @@ const FIELDS = [
     id: FIRST_NEED_ID,
     label: "Necessidades de acessibilidade",
   },
+  {
+    name: "consent",
+    id: "candidato-consentimento",
+    label: "Autorização de uso dos dados",
+  },
 ] as const;
 
 export function CandidateForm() {
-  const { candidate, saveCandidate } = useAppData();
-  const [saved, setSaved] = useState(false);
-  const successRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (saved) {
-      successRef.current?.focus();
-    }
-  }, [saved]);
+  const router = useRouter();
+  const { saveCandidate } = useAppData();
+  const { refresh } = useSession();
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
@@ -64,41 +70,49 @@ export function CandidateForm() {
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      name: candidate.name,
-      email: candidate.email,
-      phone: candidate.phone,
-      city: candidate.city,
-      about: candidate.about,
-      needs: candidate.needs,
+      name: "",
+      email: "",
+      password: "",
+      phone: "",
+      city: "",
+      about: "",
+      needs: [],
+      consent: false,
     },
   });
 
   const formErrors = collectFormErrors(errors, [...FIELDS]);
 
-  function onSubmit(values: FormValues) {
-    saveCandidate({
-      ...values,
-      needs: values.needs as typeof candidate.needs,
-    });
-    setSaved(true);
-  }
-
-  if (saved) {
-    return (
-      <Alert
-        ref={successRef}
-        tabIndex={-1}
-        aria-live="polite"
-        className="border-emerald-300 bg-emerald-50 p-4 outline-none"
-      >
-        <CheckCircle2Icon className="text-emerald-700" />
-        <AlertTitle>Cadastro atualizado</AlertTitle>
-        <AlertDescription>
-          Seu perfil de acessibilidade já está valendo na busca e no percentual
-          de compatibilidade das vagas.
-        </AlertDescription>
-      </Alert>
-    );
+  async function onSubmit(values: FormValues) {
+    setFormError(null);
+    try {
+      await registerCandidate({
+        name: values.name,
+        email: values.email,
+        password: values.password,
+        phone: values.phone,
+        city: values.city,
+        about: values.about,
+        needs: values.needs,
+        consent: true,
+      });
+      await refresh();
+      saveCandidate({
+        name: values.name,
+        email: values.email,
+        phone: values.phone,
+        city: values.city,
+        about: values.about,
+        needs: values.needs as AccessibilityCriterionId[],
+      });
+      router.push("/vagas");
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível criar a conta.",
+      );
+    }
   }
 
   return (
@@ -111,6 +125,11 @@ export function CandidateForm() {
       noValidate
     >
       {isSubmitted ? <FormErrorSummary errors={formErrors} /> : null}
+      {formError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {formError}
+        </p>
+      ) : null}
 
       <Field
         id="candidato-nome"
@@ -139,6 +158,27 @@ export function CandidateForm() {
           autoComplete="email"
           aria-invalid={Boolean(errors.email)}
           {...register("email")}
+        />
+      </Field>
+      <Field
+        id="candidato-senha"
+        label="Senha"
+        hint="No mínimo 8 caracteres."
+        error={errors.password?.message}
+        required
+      >
+        <Input
+          id="candidato-senha"
+          type="password"
+          className="h-11"
+          autoComplete="new-password"
+          aria-invalid={Boolean(errors.password)}
+          aria-describedby={describedByIds(
+            "candidato-senha",
+            true,
+            Boolean(errors.password),
+          )}
+          {...register("password")}
         />
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
@@ -227,17 +267,44 @@ export function CandidateForm() {
           </label>
         ))}
         {errors.needs ? (
-          <p
-            id="needs-error"
-            role="alert"
-            className="text-sm text-destructive"
-          >
+          <p id="needs-error" role="alert" className="text-sm text-destructive">
             {errors.needs.message}
           </p>
         ) : null}
       </fieldset>
 
-      <SubmitButton disabled={isSubmitting}>Salvar meu perfil</SubmitButton>
+      <label
+        htmlFor="candidato-consentimento"
+        className="flex items-start gap-3 rounded-lg p-2"
+      >
+        <input
+          id="candidato-consentimento"
+          type="checkbox"
+          className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-invalid={Boolean(errors.consent)}
+          {...register("consent")}
+        />
+        <span>
+          <span className="block font-medium">
+            Autorizo o uso dos meus dados para a conta e para a busca de vagas.
+          </span>
+          <span className="block text-sm text-muted-foreground">
+            Nome, contato e necessidades de acessibilidade ficam associados à
+            sua conta.
+          </span>
+        </span>
+      </label>
+      {errors.consent ? (
+        <p
+          id="candidato-consentimento-error"
+          role="alert"
+          className="text-sm text-destructive"
+        >
+          {errors.consent.message}
+        </p>
+      ) : null}
+
+      <SubmitButton disabled={isSubmitting}>Criar conta</SubmitButton>
     </form>
   );
 }

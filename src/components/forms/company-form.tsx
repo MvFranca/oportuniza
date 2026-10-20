@@ -1,16 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CheckCircle2Icon } from "lucide-react";
 
 import { Field, SubmitButton } from "@/components/forms/field";
 import { useAppData } from "@/components/providers/app-data-provider";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useSession } from "@/components/providers/session-provider";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { registerCompany } from "@/lib/auth-client";
 import {
   ACCESSIBILITY_CRITERIA,
   type AccessibilityCriterionId,
@@ -19,6 +20,7 @@ import {
 const schema = z.object({
   name: z.string().trim().min(3, "Informe o nome da empresa."),
   email: z.string().trim().email("Informe um e-mail válido."),
+  password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres."),
   city: z.string().trim().min(2, "Informe a cidade."),
   state: z.string().trim().min(2, "Informe a UF.").max(2, "Use a sigla da UF."),
   about: z
@@ -28,13 +30,18 @@ const schema = z.object({
   accessibilityOffered: z
     .array(z.string())
     .min(1, "Selecione ao menos uma adaptação oferecida."),
+  consent: z.boolean().refine((value) => value, {
+    message: "É preciso autorizar o uso dos dados para criar a conta.",
+  }),
 });
 
 type FormValues = z.infer<typeof schema>;
 
 export function CompanyForm() {
+  const router = useRouter();
   const { saveCompany } = useAppData();
-  const [savedName, setSavedName] = useState<string | null>(null);
+  const { refresh } = useSession();
+  const [formError, setFormError] = useState<string | null>(null);
 
   const {
     register,
@@ -45,37 +52,50 @@ export function CompanyForm() {
     defaultValues: {
       name: "",
       email: "",
+      password: "",
       city: "",
       state: "AL",
       about: "",
       accessibilityOffered: [],
+      consent: false,
     },
   });
 
-  function onSubmit(values: FormValues) {
-    const company = saveCompany({
-      ...values,
-      state: values.state.toUpperCase(),
-      accessibilityOffered:
-        values.accessibilityOffered as AccessibilityCriterionId[],
-    });
-    setSavedName(company.name);
-  }
-
-  if (savedName) {
-    return (
-      <Alert className="border-emerald-300 bg-emerald-50 p-4">
-        <CheckCircle2Icon className="text-emerald-700" />
-        <AlertTitle>Empresa cadastrada</AlertTitle>
-        <AlertDescription>
-          {savedName} já pode publicar vagas na área da empresa.
-        </AlertDescription>
-      </Alert>
-    );
+  async function onSubmit(values: FormValues) {
+    setFormError(null);
+    try {
+      await registerCompany({
+        ...values,
+        state: values.state.toUpperCase(),
+        consent: true,
+      });
+      await refresh();
+      saveCompany({
+        name: values.name,
+        email: values.email,
+        city: values.city,
+        state: values.state.toUpperCase(),
+        about: values.about,
+        accessibilityOffered:
+          values.accessibilityOffered as AccessibilityCriterionId[],
+      });
+      router.push("/empresa");
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível criar a conta.",
+      );
+    }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5" noValidate>
+      {formError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {formError}
+        </p>
+      ) : null}
       <Field
         id="empresa-nome"
         label="Nome da empresa"
@@ -96,6 +116,22 @@ export function CompanyForm() {
           className="h-11"
           autoComplete="email"
           {...register("email")}
+        />
+      </Field>
+      <Field
+        id="empresa-senha"
+        label="Senha"
+        hint="No mínimo 8 caracteres."
+        error={errors.password?.message}
+        required
+      >
+        <Input
+          id="empresa-senha"
+          type="password"
+          className="h-11"
+          autoComplete="new-password"
+          aria-invalid={Boolean(errors.password)}
+          {...register("password")}
         />
       </Field>
       <div className="grid gap-5 sm:grid-cols-[1fr_6rem]">
@@ -166,6 +202,32 @@ export function CompanyForm() {
           </p>
         ) : null}
       </fieldset>
+
+      <label
+        htmlFor="empresa-consentimento"
+        className="flex items-start gap-3 rounded-lg p-2"
+      >
+        <input
+          id="empresa-consentimento"
+          type="checkbox"
+          className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+          aria-invalid={Boolean(errors.consent)}
+          {...register("consent")}
+        />
+        <span>
+          <span className="block font-medium">
+            Autorizo o uso dos dados da empresa para publicar vagas.
+          </span>
+          <span className="block text-sm text-muted-foreground">
+            Nome, contato e adaptações oferecidas ficam associados à conta.
+          </span>
+        </span>
+      </label>
+      {errors.consent ? (
+        <p role="alert" className="text-sm text-destructive">
+          {errors.consent.message}
+        </p>
+      ) : null}
 
       <SubmitButton disabled={isSubmitting}>Cadastrar empresa</SubmitButton>
     </form>

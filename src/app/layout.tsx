@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AccessibilityProvider } from "@/components/providers/accessibility-provider";
 import { AppDataProvider } from "@/components/providers/app-data-provider";
+import { SessionProvider } from "@/components/providers/session-provider";
 
 import "./globals.css";
 
@@ -33,11 +34,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <AccessibilityProvider>
           <AppDataProvider>
-            <SkipLink />
-            <AccessibilityToolbar />
-            <SiteHeader />
-            <div className="flex flex-1 flex-col">{children}</div>
-            <SiteFooter />
+            <SessionProvider>
+              <SkipLink />
+              <AccessibilityToolbar />
+              <SiteHeader />
+              <div className="flex flex-1 flex-col">{children}</div>
+              <SiteFooter />
+            </SessionProvider>
           </AppDataProvider>
         </AccessibilityProvider>
       </body>
