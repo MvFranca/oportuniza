@@ -35,6 +35,7 @@ function navForRole(role: "candidato" | "empresa" | null) {
     { href: "/", label: "Início" },
     { href: "/entrar", label: "Entrar" },
     { href: "/cadastro/candidato", label: "Criar conta" },
+    { href: "/cadastro/empresa", label: "Cadastrar empresa" },
   ];
 }
 
