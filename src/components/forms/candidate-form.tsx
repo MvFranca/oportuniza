@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 
 import { describedByIds, Field, SubmitButton } from "@/components/forms/field";
+import { FormCard } from "@/components/forms/form-card";
 import { FormErrorSummary } from "@/components/forms/form-error-summary";
 import { useAppData } from "@/components/providers/app-data-provider";
 import { useSession } from "@/components/providers/session-provider";
@@ -116,195 +117,202 @@ export function CandidateForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit, (invalid) => {
-        const nextErrors = collectFormErrors(invalid, [...FIELDS]);
-        requestAnimationFrame(() => focusFirstInvalidField(nextErrors));
-      })}
-      className="grid gap-5"
-      noValidate
-    >
-      {isSubmitted ? <FormErrorSummary errors={formErrors} /> : null}
-      {formError ? (
-        <p role="alert" className="text-sm text-destructive">
-          {formError}
-        </p>
-      ) : null}
-
-      <Field
-        id="candidato-nome"
-        label="Nome completo"
-        error={errors.name?.message}
-        required
+    <FormCard>
+      <form
+        onSubmit={handleSubmit(onSubmit, (invalid) => {
+          const nextErrors = collectFormErrors(invalid, [...FIELDS]);
+          requestAnimationFrame(() => focusFirstInvalidField(nextErrors));
+        })}
+        className="grid gap-5"
+        noValidate
       >
-        <Input
-          id="candidato-nome"
-          className="h-11"
-          autoComplete="name"
-          aria-invalid={Boolean(errors.name)}
-          {...register("name")}
-        />
-      </Field>
-      <Field
-        id="candidato-email"
-        label="E-mail"
-        error={errors.email?.message}
-        required
-      >
-        <Input
-          id="candidato-email"
-          type="email"
-          className="h-11"
-          autoComplete="email"
-          aria-invalid={Boolean(errors.email)}
-          {...register("email")}
-        />
-      </Field>
-      <Field
-        id="candidato-senha"
-        label="Senha"
-        hint="No mínimo 8 caracteres."
-        error={errors.password?.message}
-        required
-      >
-        <Input
-          id="candidato-senha"
-          type="password"
-          className="h-11"
-          autoComplete="new-password"
-          aria-invalid={Boolean(errors.password)}
-          aria-describedby={describedByIds(
-            "candidato-senha",
-            true,
-            Boolean(errors.password),
-          )}
-          {...register("password")}
-        />
-      </Field>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          id="candidato-telefone"
-          label="Telefone"
-          error={errors.phone?.message}
-          required
-        >
-          <Input
-            id="candidato-telefone"
-            type="tel"
-            className="h-11"
-            autoComplete="tel"
-            aria-invalid={Boolean(errors.phone)}
-            {...register("phone")}
-          />
-        </Field>
-        <Field
-          id="candidato-cidade"
-          label="Cidade"
-          error={errors.city?.message}
-          required
-        >
-          <Input
-            id="candidato-cidade"
-            className="h-11"
-            autoComplete="address-level2"
-            aria-invalid={Boolean(errors.city)}
-            {...register("city")}
-          />
-        </Field>
-      </div>
-      <Field
-        id="candidato-sobre"
-        label="Sobre você"
-        hint="Fale da sua experiência e de como prefere trabalhar."
-        error={errors.about?.message}
-        required
-      >
-        <Textarea
-          id="candidato-sobre"
-          rows={4}
-          aria-invalid={Boolean(errors.about)}
-          aria-describedby={describedByIds(
-            "candidato-sobre",
-            true,
-            Boolean(errors.about),
-          )}
-          {...register("about")}
-        />
-      </Field>
-
-      <fieldset className="grid gap-3 rounded-xl border border-border p-4">
-        <legend className="px-1 text-base font-medium">
-          Necessidades de acessibilidade
-        </legend>
-        <p id="needs-hint" className="text-sm text-muted-foreground">
-          Marque os critérios que uma vaga precisa oferecer para ser compatível
-          com o seu perfil.
-        </p>
-        {ACCESSIBILITY_CRITERIA.map((criterion) => (
-          <label
-            key={criterion.id}
-            htmlFor={`need-${criterion.id}`}
-            className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted"
-          >
-            <input
-              id={`need-${criterion.id}`}
-              type="checkbox"
-              value={criterion.id}
-              className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-              aria-invalid={Boolean(errors.needs)}
-              aria-describedby={`need-desc-${criterion.id}`}
-              {...register("needs")}
-            />
-            <span>
-              <span className="block font-medium">{criterion.label}</span>
-              <span
-                id={`need-desc-${criterion.id}`}
-                className="block text-sm text-muted-foreground"
-              >
-                {criterion.description}
-              </span>
-            </span>
-          </label>
-        ))}
-        {errors.needs ? (
-          <p id="needs-error" role="alert" className="text-sm text-destructive">
-            {errors.needs.message}
+        {isSubmitted ? <FormErrorSummary errors={formErrors} /> : null}
+        {formError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {formError}
           </p>
         ) : null}
-      </fieldset>
 
-      <label
-        htmlFor="candidato-consentimento"
-        className="flex items-start gap-3 rounded-lg p-2"
-      >
-        <input
-          id="candidato-consentimento"
-          type="checkbox"
-          className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-          aria-invalid={Boolean(errors.consent)}
-          {...register("consent")}
-        />
-        <span>
-          <span className="block font-medium">
-            Autorizo o uso dos meus dados para a conta e para a busca de vagas.
-          </span>
-          <span className="block text-sm text-muted-foreground">
-            Nome, contato e necessidades de acessibilidade ficam associados à
-            sua conta.
-          </span>
-        </span>
-      </label>
-      {errors.consent ? (
-        <p
-          id="candidato-consentimento-error"
-          role="alert"
-          className="text-sm text-destructive"
+        <Field
+          id="candidato-nome"
+          label="Nome completo"
+          error={errors.name?.message}
+          required
         >
-          {errors.consent.message}
-        </p>
-      ) : null}
+          <Input
+            id="candidato-nome"
+            className="h-11"
+            autoComplete="name"
+            aria-invalid={Boolean(errors.name)}
+            {...register("name")}
+          />
+        </Field>
+        <Field
+          id="candidato-email"
+          label="E-mail"
+          error={errors.email?.message}
+          required
+        >
+          <Input
+            id="candidato-email"
+            type="email"
+            className="h-11"
+            autoComplete="email"
+            aria-invalid={Boolean(errors.email)}
+            {...register("email")}
+          />
+        </Field>
+        <Field
+          id="candidato-senha"
+          label="Senha"
+          hint="No mínimo 8 caracteres."
+          error={errors.password?.message}
+          required
+        >
+          <Input
+            id="candidato-senha"
+            type="password"
+            className="h-11"
+            autoComplete="new-password"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={describedByIds(
+              "candidato-senha",
+              true,
+              Boolean(errors.password),
+            )}
+            {...register("password")}
+          />
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field
+            id="candidato-telefone"
+            label="Telefone"
+            error={errors.phone?.message}
+            required
+          >
+            <Input
+              id="candidato-telefone"
+              type="tel"
+              className="h-11"
+              autoComplete="tel"
+              aria-invalid={Boolean(errors.phone)}
+              {...register("phone")}
+            />
+          </Field>
+          <Field
+            id="candidato-cidade"
+            label="Cidade"
+            error={errors.city?.message}
+            required
+          >
+            <Input
+              id="candidato-cidade"
+              className="h-11"
+              autoComplete="address-level2"
+              aria-invalid={Boolean(errors.city)}
+              {...register("city")}
+            />
+          </Field>
+        </div>
+        <Field
+          id="candidato-sobre"
+          label="Sobre você"
+          hint="Fale da sua experiência e de como prefere trabalhar."
+          error={errors.about?.message}
+          required
+        >
+          <Textarea
+            id="candidato-sobre"
+            rows={4}
+            aria-invalid={Boolean(errors.about)}
+            aria-describedby={describedByIds(
+              "candidato-sobre",
+              true,
+              Boolean(errors.about),
+            )}
+            {...register("about")}
+          />
+        </Field>
 
-      <SubmitButton disabled={isSubmitting}>Criar conta</SubmitButton>
-    </form>
+        <fieldset className="grid gap-3 rounded-xl border border-border p-4">
+          <legend className="px-1 text-base font-medium">
+            Necessidades de acessibilidade
+          </legend>
+          <p id="needs-hint" className="text-sm text-muted-foreground">
+            Marque os critérios que uma vaga precisa oferecer para ser
+            compatível com o seu perfil.
+          </p>
+          {ACCESSIBILITY_CRITERIA.map((criterion) => (
+            <label
+              key={criterion.id}
+              htmlFor={`need-${criterion.id}`}
+              className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted"
+            >
+              <input
+                id={`need-${criterion.id}`}
+                type="checkbox"
+                value={criterion.id}
+                className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                aria-invalid={Boolean(errors.needs)}
+                aria-describedby={`need-desc-${criterion.id}`}
+                {...register("needs")}
+              />
+              <span>
+                <span className="block font-medium">{criterion.label}</span>
+                <span
+                  id={`need-desc-${criterion.id}`}
+                  className="block text-sm text-muted-foreground"
+                >
+                  {criterion.description}
+                </span>
+              </span>
+            </label>
+          ))}
+          {errors.needs ? (
+            <p
+              id="needs-error"
+              role="alert"
+              className="text-sm text-destructive"
+            >
+              {errors.needs.message}
+            </p>
+          ) : null}
+        </fieldset>
+
+        <label
+          htmlFor="candidato-consentimento"
+          className="flex items-start gap-3 rounded-lg p-2"
+        >
+          <input
+            id="candidato-consentimento"
+            type="checkbox"
+            className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+            aria-invalid={Boolean(errors.consent)}
+            {...register("consent")}
+          />
+          <span>
+            <span className="block font-medium">
+              Autorizo o uso dos meus dados para a conta e para a busca de
+              vagas.
+            </span>
+            <span className="block text-sm text-muted-foreground">
+              Nome, contato e necessidades de acessibilidade ficam associados à
+              sua conta.
+            </span>
+          </span>
+        </label>
+        {errors.consent ? (
+          <p
+            id="candidato-consentimento-error"
+            role="alert"
+            className="text-sm text-destructive"
+          >
+            {errors.consent.message}
+          </p>
+        ) : null}
+
+        <SubmitButton disabled={isSubmitting}>Criar conta</SubmitButton>
+      </form>
+    </FormCard>
   );
 }
