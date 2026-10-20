@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+import { signIn } from "./session";
+
 test.describe("OPORTUNIZA MVP", () => {
-  test("home exibe a proposta e vagas recomendadas", async ({ page }) => {
+  test("home exibe a proposta", async ({ page }) => {
     await page.goto("/");
     await expect(
       page.getByRole("heading", {
@@ -9,11 +11,14 @@ test.describe("OPORTUNIZA MVP", () => {
       }),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Analista de Suporte Remoto" }),
+      page.getByRole("heading", { name: "Como a plataforma funciona" }),
     ).toBeVisible();
   });
 
-  test("busca filtra vagas por critério de acessibilidade", async ({ page }) => {
+  test("busca filtra vagas por critério de acessibilidade", async ({
+    page,
+  }) => {
+    await signIn(page.context(), "candidato");
     await page.goto("/vagas");
     await page.getByRole("checkbox", { name: /Trabalho remoto/i }).check();
     await expect(page.getByText(/vagas encontradas/i)).toBeVisible();
@@ -28,6 +33,7 @@ test.describe("OPORTUNIZA MVP", () => {
   test("busca informa acessibilidade física antes da candidatura", async ({
     page,
   }) => {
+    await signIn(page.context(), "candidato");
     await page.goto("/vagas");
     await expect(
       page
@@ -42,6 +48,7 @@ test.describe("OPORTUNIZA MVP", () => {
   test("anúncio mostra acessibilidade do local e adaptações da empresa", async ({
     page,
   }) => {
+    await signIn(page.context(), "candidato");
     await page.goto("/vagas/suporte-remoto");
     await expect(
       page.getByRole("heading", { name: "Acessibilidade do local" }),
@@ -50,7 +57,9 @@ test.describe("OPORTUNIZA MVP", () => {
       page.getByText("Trabalho remoto — sem deslocamento até um local físico"),
     ).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Adaptações que a empresa já oferece" }),
+      page.getByRole("heading", {
+        name: "Adaptações que a empresa já oferece",
+      }),
     ).toBeVisible();
     await expect(page.getByText("Intérprete de Libras").first()).toBeVisible();
   });
@@ -58,6 +67,7 @@ test.describe("OPORTUNIZA MVP", () => {
   test("formulário de candidatura anuncia erros e foca o primeiro campo", async ({
     page,
   }) => {
+    await signIn(page.context(), "candidato");
     await page.goto("/vagas/suporte-remoto");
     await page.getByRole("button", { name: "Enviar candidatura" }).click();
     await expect(page.getByText("Há 1 erro no formulário")).toBeVisible();
@@ -67,6 +77,7 @@ test.describe("OPORTUNIZA MVP", () => {
   });
 
   test("candidato envia candidatura e vê o status", async ({ page }) => {
+    await signIn(page.context(), "candidato");
     await page.goto("/vagas/suporte-remoto");
     await page.getByLabel(/Nome completo/i).fill("Camila Duarte");
     await page.getByLabel(/^E-mail/i).fill("camila.duarte@email.com");
@@ -87,6 +98,7 @@ test.describe("OPORTUNIZA MVP", () => {
   test("empresa publica uma vaga com critérios de acessibilidade", async ({
     page,
   }) => {
+    await signIn(page.context(), "empresa");
     await page.goto("/empresa");
     await expect(
       page.getByRole("heading", {

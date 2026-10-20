@@ -14,9 +14,12 @@ export default function CompanyRegisterPage() {
         ficam visíveis aos candidatos e nas vagas publicadas.
       </p>
       <p className="mt-3">
-        Já tem uma conta de demonstração?{" "}
-        <Link href="/empresa" className={cn(buttonVariants({ variant: "link" }), "h-auto px-0")}>
-          Ir para a área da empresa
+        Já tem conta?{" "}
+        <Link
+          href="/entrar?destino=/empresa"
+          className={cn(buttonVariants({ variant: "link" }), "h-auto px-0")}
+        >
+          Entrar
         </Link>
       </p>
       <div className="mt-8 grid gap-6">

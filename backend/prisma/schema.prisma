@@ -31,9 +31,11 @@ model Candidate {
   id           String          @id @default(cuid())
   name         String
   email        String          @unique
+  passwordHash String
   phone        String
   city         String
   about        String
+  consentAt    DateTime
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   needs        CandidateNeed[]
@@ -47,6 +49,8 @@ model Company {
   state           String
   about           String
   email           String                  @unique
+  passwordHash    String
+  consentAt       DateTime
   createdAt       DateTime                @default(now())
   updatedAt       DateTime                @updatedAt
   accessibility   CompanyAccessibility[]

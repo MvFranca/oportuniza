@@ -5,7 +5,7 @@ import Link from "next/link";
 import { PublishJobForm } from "@/components/forms/publish-job-form";
 import { CriteriaList } from "@/components/jobs/compatibility-badge";
 import { useAppData } from "@/components/providers/app-data-provider";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -30,29 +30,20 @@ const STATUS_OPTIONS: ApplicationStatus[] = [
 ];
 
 export default function CompanyAreaPage() {
-  const {
-    currentCompany,
-    jobs,
-    applications,
-    updateApplicationStatus,
-    signInDemoCompany,
-  } = useAppData();
+  const { currentCompany, jobs, applications, updateApplicationStatus } =
+    useAppData();
 
   if (!currentCompany) {
     return (
       <main id="conteudo" className="mx-auto w-full max-w-3xl px-4 py-10">
         <h1 className="text-3xl font-bold">Área da empresa</h1>
         <p className="mt-2 text-muted-foreground">
-          Cadastre sua empresa para publicar vagas inclusivas ou entre com o
-          perfil de demonstração da Vale Tech Sistemas.
+          Cadastre sua empresa para publicar vagas inclusivas.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button type="button" className="h-11 px-4" onClick={signInDemoCompany}>
-            Entrar como Vale Tech
-          </Button>
           <Link
             href="/cadastro/empresa"
-            className={cn(buttonVariants({ variant: "outline" }), "h-11 px-4")}
+            className={cn(buttonVariants(), "h-11 px-4")}
           >
             Cadastrar empresa
           </Link>
@@ -168,7 +159,10 @@ export default function CompanyAreaPage() {
                         <p>{application.phone}</p>
                       </TableCell>
                       <TableCell>
-                        <label className="sr-only" htmlFor={`status-${application.id}`}>
+                        <label
+                          className="sr-only"
+                          htmlFor={`status-${application.id}`}
+                        >
                           Status da candidatura de {application.candidateName}
                         </label>
                         <select
