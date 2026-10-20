@@ -1,6 +1,8 @@
 # Backlog priorizado
 
-Backlog do Ciclo 1, em 06/10/2026. A cópia de trabalho fica neste arquivo. Os mesmos itens existem como issues no GitHub, no repositório `MvFranca/projeto-cledja`, cada um no milestone do ciclo em que será implementado.
+Backlog do Ciclo 1, em 06/10/2026, revisado em 18/10/2026. A cópia de trabalho fica neste arquivo. Os mesmos itens existem como issues no GitHub, no repositório `MvFranca/projeto-cledja`, cada um no milestone do ciclo em que será implementado.
+
+A apresentação final passou de 15/12/2026 para 08/12/2026. Auditoria WCAG, validação com usuários e implantação da demonstração ficam nos ciclos 3 a 5. Em 08/12 a equipe só apresenta a plataforma e entrega a documentação. O uso deixa de ser o de um protótipo aberto: página inicial, login e cadastro são públicos; vagas, candidatura e área da empresa exigem sessão do papel correspondente.
 
 Prioridade alta cobre cadastro, publicação, busca e o que o cronograma trata como entrega principal de cada ciclo. O matching (RF05) é prioridade média, como o cronograma registra na contingência.
 
@@ -47,8 +49,8 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Responsáveis: Ruan Ranison (API e persistência) e Marcos Vinicius (formulário)
 - Frente: backend, frontend
 - Issue: #5
-- Entrega: cadastro do candidato com necessidades de acessibilidade gravadas no PostgreSQL, com autenticação.
-- Protótipo: formulário em `/cadastro/candidato`, validação e rótulos. Grava no navegador. Sem login.
+- Entrega: cadastro do candidato com necessidades de acessibilidade gravadas no PostgreSQL, com autenticação. Entregue no Ciclo 2: a conta persiste no banco e a sessão libera `/vagas` e `/candidaturas`.
+- Protótipo anterior: formulário em `/cadastro/candidato` gravava só no navegador, sem login.
 
 ### RF02 Cadastro de empresa
 
@@ -57,8 +59,8 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Responsáveis: Ruan Ranison (API e persistência) e Marcos Vinicius (formulário)
 - Frente: backend, frontend
 - Issue: #6
-- Entrega: cadastro da empresa com os critérios de acessibilidade que ela oferece, gravados no banco, com autenticação.
-- Protótipo: formulário em `/cadastro/empresa`. Grava no navegador. O painel da empresa entra por sessão de demonstração, sem senha.
+- Entrega: cadastro da empresa com os critérios de acessibilidade que ela oferece, gravados no banco, com autenticação. Entregue no Ciclo 2: a conta persiste no banco e a sessão libera `/empresa`.
+- Protótipo anterior: formulário em `/cadastro/empresa` gravava no navegador e o painel abria sem senha.
 
 ### RF03 Publicação e listagem de vagas
 
@@ -67,7 +69,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Responsáveis: Ruan Ranison (endpoints) e Marcos Vinicius (tela de publicação)
 - Frente: backend, frontend
 - Issue: #7
-- Entrega: a empresa cadastra e lista vagas com critérios de acessibilidade obrigatórios. A edição da vaga entra aqui; a exclusão fica no RF09.
+- Entrega: a empresa cadastra e lista vagas com critérios de acessibilidade obrigatórios. A edição da vaga entra aqui; a exclusão fica no RF09. Neste ciclo também se verifica teclado, foco visível e contraste nas telas novas de vaga.
 - Protótipo: formulário de publicação em `/empresa`, critérios obrigatórios na validação da interface, listagem a partir dos dados locais. Sem edição.
 
 ### RF04 Busca de vagas
@@ -97,7 +99,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Responsável: Marcos Vinicius (formulário e teste com tecnologia assistiva), com registro no banco por Ruan Ranison
 - Frente: frontend, backend
 - Issue: #10
-- Entrega: candidatura concluída a partir de uma vaga recomendada, com confirmação perceptível por leitor de tela e inscrição gravada no banco.
+- Entrega: candidatura concluída a partir de uma vaga recomendada, com confirmação perceptível por leitor de tela, inscrição gravada no banco e validação com usuários registrada neste ciclo.
 - Protótipo: formulário em `/vagas/[slug]`, resumo de erros e foco na mensagem de sucesso. Grava no navegador.
 
 ### RF07 Painel do candidato
@@ -137,7 +139,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Responsável: Marcos Vinicius
 - Frente: frontend
 - Issue: #14
-- Entrega: vídeos com interpretação em Libras nas telas de cadastro e de candidatura, com legenda e transcrição. Se a gravação atrasar, a transcrição permanece publicada.
+- Entrega: vídeos com interpretação em Libras nas telas de cadastro e de candidatura, com legenda e transcrição. Se a gravação atrasar, a transcrição permanece publicada. No mesmo ciclo fecham a auditoria WCAG de todos os fluxos, a validação com usuários, a implantação da versão de demonstração e o rascunho da documentação técnica.
 - Protótipo: bloco reservado ao vídeo, com texto no lugar da gravação.
 
 ## Requisitos não funcionais
@@ -194,4 +196,4 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 
 ## Fora deste backlog
 
-O cronograma cita RNF06 apenas na consolidação de 15/12/2026. O texto desse requisito está na proposta, não no cronograma, e por isso não há issue para ele aqui.
+O cronograma cita RNF06 na apresentação de 08/12/2026. A implantação que sustenta a disponibilidade começa no Ciclo 5 (01/12/2026). O texto desse requisito está na proposta, não no cronograma, e por isso não há issue para ele aqui.

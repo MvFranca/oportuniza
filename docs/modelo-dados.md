@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Modelo conceitual e lógico do Oportuniza no Ciclo 1 (06/10/2026). O schema executável está em [backend/prisma/schema.prisma](../backend/prisma/schema.prisma) e espelha os tipos de [src/types/domain.ts](../src/types/domain.ts). Neste ciclo o banco sobe vazio: não há migração nem rota de cadastro. As telas continuam gravando no `localStorage`.
+Modelo conceitual e lógico do Oportuniza. O schema executável está em [backend/prisma/schema.prisma](../backend/prisma/schema.prisma). No Ciclo 2 (20/10/2026) candidato e empresa ganharam senha (hash) e consentimento, gravados pela API de cadastro. Vagas e candidaturas ainda podem ser exercitadas no navegador até os ciclos em que o cronograma pede a API correspondente.
 
 ## Modelo conceitual
 
@@ -46,31 +46,35 @@ Nomes de tabela em inglês, iguais aos tipos TypeScript. Chave primária `id` em
 
 Candidato. E-mail único.
 
-| Coluna    | Tipo      | Restrição          |
-| --------- | --------- | ------------------ |
-| id        | texto     | PK                 |
-| name      | texto     | obrigatório        |
-| email     | texto     | único, obrigatório |
-| phone     | texto     | obrigatório        |
-| city      | texto     | obrigatório        |
-| about     | texto     | obrigatório        |
-| createdAt | data/hora | obrigatório        |
-| updatedAt | data/hora | obrigatório        |
+| Coluna       | Tipo      | Restrição          |
+| ------------ | --------- | ------------------ |
+| id           | texto     | PK                 |
+| name         | texto     | obrigatório        |
+| email        | texto     | único, obrigatório |
+| passwordHash | texto     | obrigatório, hash  |
+| phone        | texto     | obrigatório        |
+| city         | texto     | obrigatório        |
+| about        | texto     | obrigatório        |
+| consentAt    | data/hora | obrigatório        |
+| createdAt    | data/hora | obrigatório        |
+| updatedAt    | data/hora | obrigatório        |
 
 ### Company
 
 Empresa. E-mail único.
 
-| Coluna    | Tipo      | Restrição          |
-| --------- | --------- | ------------------ |
-| id        | texto     | PK                 |
-| name      | texto     | obrigatório        |
-| city      | texto     | obrigatório        |
-| state     | texto     | obrigatório        |
-| about     | texto     | obrigatório        |
-| email     | texto     | único, obrigatório |
-| createdAt | data/hora | obrigatório        |
-| updatedAt | data/hora | obrigatório        |
+| Coluna       | Tipo      | Restrição          |
+| ------------ | --------- | ------------------ |
+| id           | texto     | PK                 |
+| name         | texto     | obrigatório        |
+| city         | texto     | obrigatório        |
+| state        | texto     | obrigatório        |
+| about        | texto     | obrigatório        |
+| email        | texto     | único, obrigatório |
+| passwordHash | texto     | obrigatório, hash  |
+| consentAt    | data/hora | obrigatório        |
+| createdAt    | data/hora | obrigatório        |
+| updatedAt    | data/hora | obrigatório        |
 
 ### AccessibilityCriterion
 
@@ -114,7 +118,7 @@ Critérios declarados na vaga. Chave `(jobId, criterionId)`.
 
 ### Application
 
-Candidatura. O protótipo hoje grava nome, e-mail e telefone na própria inscrição. `candidateId` fica opcional até o cadastro persistido do Ciclo 2, e passa a apontar para `Candidate` quando esse vínculo existir.
+Candidatura. O protótipo ainda pode gravar nome, e-mail e telefone na própria inscrição no navegador. `candidateId` aponta para `Candidate` quando a inscrição vier da conta autenticada.
 
 Status, com o valor do frontend entre parênteses quando o nome no banco difere:
 
@@ -141,4 +145,4 @@ Status, com o valor do frontend entre parênteses quando o nome no banco difere:
 
 ## O que este modelo não inclui
 
-Autenticação, consentimento de dados pessoais e o campo de área de atuação da vaga ficam para os ciclos em que o cronograma os pede. Não entram neste schema.
+O campo de área de atuação da vaga fica para o ciclo da busca (Ciclo 3). Senha e consentimento de candidato e de empresa já fazem parte deste schema.
