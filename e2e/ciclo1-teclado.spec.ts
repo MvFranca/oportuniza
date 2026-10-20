@@ -37,12 +37,14 @@ test("início é percorrido por teclado com foco visível", async ({ page }) => 
 
   await buscarVagas.focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/vagas$/);
+  await expect(page).toHaveURL(/\/entrar\?destino=(%2F|\/)vagas$/);
 });
 
 async function expectFocusOnHero(locator: Locator) {
   await expect
-    .poll(() => locator.evaluate((element) => getComputedStyle(element).outlineOffset))
+    .poll(() =>
+      locator.evaluate((element) => getComputedStyle(element).outlineOffset),
+    )
     .toBe("3px");
 
   const outline = await locator.evaluate((element) => {
@@ -71,12 +73,12 @@ test("cadastro de candidato avança por tab e anuncia erro", async ({
 
   await nome.focus();
   await nome.fill("");
-  await page.getByRole("button", { name: "Salvar meu perfil" }).focus();
+  await page.getByRole("button", { name: "Criar conta" }).focus();
   await page.keyboard.press("Enter");
 
   const resumo = page
     .getByRole("alert")
-    .filter({ hasText: /erro no formulário/i });
+    .filter({ hasText: /erros? no formulário/i });
   await expect(resumo).toBeVisible();
   await expect(nome).toBeFocused();
   await expect(nome).toHaveAttribute("aria-invalid", "true");
