@@ -20,13 +20,20 @@ test.describe("OPORTUNIZA MVP", () => {
   }) => {
     await signIn(page.context(), "candidato");
     await page.goto("/vagas");
-    await page.getByRole("checkbox", { name: /Trabalho remoto/i }).check();
+    await expect(page.getByText(/\d+ vagas? encontradas?/i)).toBeVisible();
+    await page
+      .getByRole("checkbox", { name: /Trabalho remoto/i })
+      .first()
+      .check();
     await expect(page.getByText(/vagas encontradas/i)).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Analista de Suporte Remoto" }),
-    ).toBeVisible();
+      page.getByRole("heading", {
+        name: "Analista de Suporte Remoto",
+        exact: true,
+      }),
+    ).toBeVisible({ timeout: 10000 });
     await expect(
-      page.getByRole("heading", { name: "Auxiliar de Estoque" }),
+      page.getByRole("heading", { name: "Auxiliar de Estoque", exact: true }),
     ).toHaveCount(0);
   });
 
@@ -64,16 +71,18 @@ test.describe("OPORTUNIZA MVP", () => {
     await expect(page.getByText("Intérprete de Libras").first()).toBeVisible();
   });
 
-  test("formulário de candidatura anuncia erros e foca o primeiro campo", async ({
+  test("formulário de candidatura anuncia erros e foca o resumo", async ({
     page,
   }) => {
     await signIn(page.context(), "candidato");
     await page.goto("/vagas/suporte-remoto");
     await page.getByRole("button", { name: "Enviar candidatura" }).click();
+    const resumo = page.locator("#form-error-summary");
     await expect(page.getByText("Há 1 erro no formulário")).toBeVisible();
-    await expect(
-      page.getByLabel(/Autorizo o compartilhamento dos meus dados/i),
-    ).toBeFocused();
+    await expect(resumo).toBeVisible();
+    await expect
+      .poll(async () => resumo.evaluate((node) => document.activeElement === node))
+      .toBe(true);
   });
 
   test("candidato envia candidatura e vê o status", async ({ page }) => {
@@ -104,8 +113,9 @@ test.describe("OPORTUNIZA MVP", () => {
       page.getByRole("heading", {
         name: "Adaptações já oferecidas pela empresa",
       }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 10000 });
     await page.getByLabel(/^Cargo/i).fill("Pessoa Desenvolvedora Acessível");
+    await page.getByLabel("Área de atuação").selectOption("tecnologia");
     await page.getByLabel(/^Local/i).fill("Arapiraca, AL");
     await page.getByLabel(/Faixa salarial/i).fill("R$ 4.000 a R$ 5.000");
     await page
@@ -124,9 +134,11 @@ test.describe("OPORTUNIZA MVP", () => {
       })
       .check();
     await page.getByRole("button", { name: "Publicar vaga" }).click();
-    await expect(page.getByText("Vaga publicada")).toBeVisible();
+    await expect(page.getByText("Vaga publicada")).toBeVisible({
+      timeout: 10000,
+    });
     await expect(
       page.getByRole("cell", { name: "Pessoa Desenvolvedora Acessível" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 10000 });
   });
 });

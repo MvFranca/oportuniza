@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Modelo conceitual e lógico do Oportuniza. O schema executável está em [backend/prisma/schema.prisma](../backend/prisma/schema.prisma). No Ciclo 2 (20/10/2026) candidato e empresa ganharam senha (hash) e consentimento, gravados pela API de cadastro. Vagas e candidaturas ainda podem ser exercitadas no navegador até os ciclos em que o cronograma pede a API correspondente.
+Modelo conceitual e lógico do Oportuniza. O schema executável está em [backend/prisma/schema.prisma](../backend/prisma/schema.prisma). No Ciclo 2 (20/10/2026) candidato e empresa ganharam senha (hash) e consentimento, gravados pela API de cadastro. No Ciclo 3 (03/11/2026) as vagas passaram a ser publicadas, editadas e buscadas pela API NestJS, com área de atuação e índices de busca. Candidaturas ainda podem ser exercitadas no navegador até o Ciclo 4.
 
 ## Modelo conceitual
 
@@ -94,7 +94,7 @@ Critérios oferecidos pela empresa. Chave `(companyId, criterionId)`.
 
 ### Job
 
-Vaga. `slug` único. `modality`: `presencial`, `hibrido`, `remoto`. `contractType`: `clt`, `estagio`, `pj`. `activities` e `requirements` são listas de texto.
+Vaga. `slug` único. `modality`: `presencial`, `hibrido`, `remoto`. `contractType`: `clt`, `estagio`, `pj`. `fieldArea` é um catálogo fechado (`tecnologia`, `administrativo`, `atendimento`, `educacao`, `saude`, `operacoes`, `outro`). `activities` e `requirements` são listas de texto. Índices em `location`, `fieldArea`, `createdAt`, `companyId` e em `JobCriterion.criterionId` sustentam a busca (RNF02).
 
 | Coluna       | Tipo           | Restrição          |
 | ------------ | -------------- | ------------------ |
@@ -102,6 +102,7 @@ Vaga. `slug` único. `modality`: `presencial`, `hibrido`, `remoto`. `contractTyp
 | slug         | texto          | único, obrigatório |
 | title        | texto          | obrigatório        |
 | companyId    | texto          | FK para Company    |
+| fieldArea    | texto          | obrigatório        |
 | location     | texto          | obrigatório        |
 | modality     | enumeração     | obrigatório        |
 | contractType | enumeração     | obrigatório        |
@@ -145,4 +146,4 @@ Status, com o valor do frontend entre parênteses quando o nome no banco difere:
 
 ## O que este modelo não inclui
 
-O campo de área de atuação da vaga fica para o ciclo da busca (Ciclo 3). Senha e consentimento de candidato e de empresa já fazem parte deste schema.
+Senha e consentimento de candidato e de empresa, área de atuação da vaga e índices de busca já fazem parte deste schema. A persistência de candidaturas na API fica para o Ciclo 4.

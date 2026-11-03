@@ -42,6 +42,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         next.needs
       ) {
         saveCandidate({
+          id: next.id,
           name: next.name,
           email: next.email,
           phone: next.phone,
@@ -58,6 +59,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         next.accessibilityOffered
       ) {
         saveCompany({
+          id: next.id,
           name: next.name,
           email: next.email,
           city: next.city,

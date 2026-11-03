@@ -69,7 +69,10 @@ export function safeDestino(destino: string | null, role: SessionRole) {
 
   if (
     role === "empresa" &&
-    (destino === "/empresa" || destino.startsWith("/empresa/"))
+    (destino === "/empresa" ||
+      destino.startsWith("/empresa/") ||
+      destino === "/vagas" ||
+      destino.startsWith("/vagas/"))
   ) {
     return destino;
   }

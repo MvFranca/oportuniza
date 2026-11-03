@@ -9,13 +9,11 @@ import { CheckCircle2Icon } from "lucide-react";
 import { describedByIds, Field, SubmitButton } from "@/components/forms/field";
 import { FormErrorSummary } from "@/components/forms/form-error-summary";
 import { useAppData } from "@/components/providers/app-data-provider";
+import { useSession } from "@/components/providers/session-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  collectFormErrors,
-  focusFirstInvalidField,
-} from "@/lib/form-a11y";
+import { collectFormErrors, focusFormErrorSummary } from "@/lib/form-a11y";
 import type { Job } from "@/types/domain";
 
 const schema = z.object({
@@ -44,8 +42,10 @@ interface ApplicationFormProps {
 
 export function ApplicationForm({ job }: ApplicationFormProps) {
   const { applyToJob, candidate, applications } = useAppData();
+  const { user } = useSession();
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const successRef = useRef<HTMLDivElement>(null);
+  const isCompanyAccount = user?.role === "empresa";
 
   const alreadyApplied = useMemo(
     () =>
@@ -80,6 +80,9 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
   const formErrors = collectFormErrors(errors, [...FIELDS]);
 
   function onSubmit(values: FormValues) {
+    if (isCompanyAccount) {
+      return;
+    }
     const application = applyToJob({
       jobId: job.id,
       candidateName: values.candidateName,
@@ -88,6 +91,18 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
       presentation: values.presentation ?? "",
     });
     setSubmittedId(application.id);
+  }
+
+  if (isCompanyAccount) {
+    return (
+      <Alert className="border-border bg-muted/40 p-4">
+        <AlertTitle>Candidatura indisponível</AlertTitle>
+        <AlertDescription>
+          Contas de empresa podem ver o anúncio, mas não se candidatar. Use uma
+          conta de candidato para enviar inscrição.
+        </AlertDescription>
+      </Alert>
+    );
   }
 
   if (submittedId || alreadyApplied) {
@@ -110,9 +125,8 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit, (invalid) => {
-        const nextErrors = collectFormErrors(invalid, [...FIELDS]);
-        requestAnimationFrame(() => focusFirstInvalidField(nextErrors));
+      onSubmit={handleSubmit(onSubmit, () => {
+        requestAnimationFrame(() => focusFormErrorSummary());
       })}
       className="grid gap-5"
       noValidate

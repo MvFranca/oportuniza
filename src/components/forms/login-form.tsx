@@ -13,7 +13,7 @@ import { FormErrorSummary } from "@/components/forms/form-error-summary";
 import { useSession } from "@/components/providers/session-provider";
 import { Input } from "@/components/ui/input";
 import { login } from "@/lib/auth-client";
-import { collectFormErrors, focusFirstInvalidField } from "@/lib/form-a11y";
+import { collectFormErrors, focusFormErrorSummary } from "@/lib/form-a11y";
 import { safeDestino } from "@/lib/session";
 
 const schema = z.object({
@@ -59,9 +59,8 @@ export function LoginForm() {
   return (
     <FormCard>
       <form
-        onSubmit={handleSubmit(onSubmit, (invalid) => {
-          const nextErrors = collectFormErrors(invalid, [...FIELDS]);
-          requestAnimationFrame(() => focusFirstInvalidField(nextErrors));
+        onSubmit={handleSubmit(onSubmit, () => {
+          requestAnimationFrame(() => focusFormErrorSummary());
         })}
         className="grid gap-5"
         noValidate

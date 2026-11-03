@@ -14,7 +14,7 @@ function DeniedMessage() {
   const areaText =
     area === "empresa"
       ? "A área da empresa só abre para uma conta de empresa."
-      : "A busca de vagas e as candidaturas só abrem para uma conta de candidato.";
+      : "As candidaturas só abrem para uma conta de candidato.";
   const contaLabel = conta === "empresa" ? "empresa" : "candidato";
   const href = conta === "empresa" ? "/empresa" : "/vagas";
   const hrefLabel =

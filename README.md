@@ -1,6 +1,6 @@
 # OPORTUNIZA
 
-Marketplace de vagas voltado à inclusão de pessoas com deficiência. O cadastro e o login ficam na API NestJS com PostgreSQL. A busca de vagas, a candidatura e os painéis ainda usam dados no navegador até os ciclos seguintes.
+Marketplace de vagas voltado à inclusão de pessoas com deficiência. Cadastro, login, publicação e busca de vagas ficam na API NestJS com PostgreSQL. Candidaturas e painéis de status ainda usam dados no navegador até os ciclos seguintes.
 
 Projeto acadêmico — Instituto Federal de Alagoas, Campus Arapiraca, 2026.
 
@@ -15,28 +15,24 @@ npm run dev
 
 O frontend abre em [http://localhost:3000](http://localhost:3000). A página inicial, o login (`/entrar`) e os cadastros são públicos. Busca de vagas, candidatura e área da empresa só abrem depois do login, com a conta do papel correspondente.
 
-Cadastro e login gravam a conta no PostgreSQL. Vagas, candidaturas e painéis ainda usam dados locais do navegador até os ciclos seguintes.
-
 Banco e API, em outro terminal:
 
 ```bash
 docker compose up -d
 cd backend
-copy .env.example .env
+cp .env.example .env
 npm install
+npx prisma migrate deploy
+npm run prisma:seed
 npm run start:dev
 ```
 
-No PowerShell, `copy .env.example .env` cria o arquivo local. No bash, use `cp .env.example .env`. Repita o `.env` na raiz do frontend e em `backend/`, com o mesmo `JWT_SECRET`. A API responde em [http://localhost:3001/health](http://localhost:3001/health) com `{ "status": "ok", "database": "up" }` quando o PostgreSQL está no ar. Na primeira subida do banco, aplique o schema:
+Repita o `.env` na raiz do frontend e em `backend/`, com o mesmo `JWT_SECRET`. A API responde em [http://localhost:3001/health](http://localhost:3001/health). O PostgreSQL escuta na porta `5435` no host.
 
-```bash
-cd backend
-npx prisma migrate deploy
-```
+Contas demo após o seed (senha `oportuniza123`):
 
-As credenciais de desenvolvimento estão em `.env.example` (`oportuniza` / `oportuniza`, banco `oportuniza`). No computador, o banco escuta na porta `5435`, para não disputar a `5432` com outro PostgreSQL. Dentro do contêiner a porta continua `5432`.
-
-Para criar uma conta, abra `/cadastro/candidato` ou `/cadastro/empresa`, informe a senha e autorize o uso dos dados. Depois entre em `/entrar`. Candidato segue para `/vagas`. Empresa segue para `/empresa`.
+- Empresa: `inclusao@valetech.example`
+- Candidato: `camila.duarte@email.com`
 
 ## Scripts
 
@@ -45,7 +41,8 @@ Para criar uma conta, abra `/cadastro/candidato` ou `/cadastro/empresa`, informe
 - `npm run lint` — lint
 - `npm run format` — formata o repositório com Prettier
 - `npm test` — testes smoke com Playwright
-- `npm run start:dev` dentro de `backend/` — API com health check
+- `npm run start:dev` dentro de `backend/` — API
+- `npm run prisma:seed` dentro de `backend/` — critérios, empresas, candidato e vagas demo
 
 ## Commits
 
@@ -56,10 +53,11 @@ Mensagens no formato convencional, em português, com um destes prefixos: `feat`
 - `/` — início, público
 - `/entrar` — login
 - `/cadastro/candidato` e `/cadastro/empresa` — cadastros públicos, com senha e consentimento
-- `/vagas` — busca com filtros de acessibilidade, só para candidato autenticado
+- `/vagas` — busca paginada (área, localidade, critérios), só para candidato autenticado
 - `/vagas/[slug]` — detalhe da vaga e candidatura, só para candidato autenticado
 - `/candidaturas` — acompanhamento de status, só para candidato autenticado
-- `/empresa` — publicação de vagas e gestão de candidatos, só para empresa autenticada
+- `/empresa` — publicação e listagem de vagas, só para empresa autenticada
+- `/empresa/vagas/[id]` — edição de vaga
 - `/acesso-negado` — aviso quando a conta não tem o papel da área
 
 ## Documentos

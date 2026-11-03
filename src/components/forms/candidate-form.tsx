@@ -14,7 +14,7 @@ import { useSession } from "@/components/providers/session-provider";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { registerCandidate } from "@/lib/auth-client";
-import { collectFormErrors, focusFirstInvalidField } from "@/lib/form-a11y";
+import { collectFormErrors, focusFormErrorSummary } from "@/lib/form-a11y";
 import {
   ACCESSIBILITY_CRITERIA,
   type AccessibilityCriterionId,
@@ -119,9 +119,8 @@ export function CandidateForm() {
   return (
     <FormCard>
       <form
-        onSubmit={handleSubmit(onSubmit, (invalid) => {
-          const nextErrors = collectFormErrors(invalid, [...FIELDS]);
-          requestAnimationFrame(() => focusFirstInvalidField(nextErrors));
+        onSubmit={handleSubmit(onSubmit, () => {
+          requestAnimationFrame(() => focusFormErrorSummary());
         })}
         className="grid gap-5"
         noValidate
@@ -144,6 +143,11 @@ export function CandidateForm() {
             className="h-11"
             autoComplete="name"
             aria-invalid={Boolean(errors.name)}
+            aria-describedby={describedByIds(
+              "candidato-nome",
+              false,
+              Boolean(errors.name),
+            )}
             {...register("name")}
           />
         </Field>
@@ -159,6 +163,11 @@ export function CandidateForm() {
             className="h-11"
             autoComplete="email"
             aria-invalid={Boolean(errors.email)}
+            aria-describedby={describedByIds(
+              "candidato-email",
+              false,
+              Boolean(errors.email),
+            )}
             {...register("email")}
           />
         </Field>
@@ -196,6 +205,11 @@ export function CandidateForm() {
               className="h-11"
               autoComplete="tel"
               aria-invalid={Boolean(errors.phone)}
+              aria-describedby={describedByIds(
+                "candidato-telefone",
+                false,
+                Boolean(errors.phone),
+              )}
               {...register("phone")}
             />
           </Field>
@@ -210,6 +224,11 @@ export function CandidateForm() {
               className="h-11"
               autoComplete="address-level2"
               aria-invalid={Boolean(errors.city)}
+              aria-describedby={describedByIds(
+                "candidato-cidade",
+                false,
+                Boolean(errors.city),
+              )}
               {...register("city")}
             />
           </Field>
@@ -242,32 +261,35 @@ export function CandidateForm() {
             Marque os critérios que uma vaga precisa oferecer para ser
             compatível com o seu perfil.
           </p>
-          {ACCESSIBILITY_CRITERIA.map((criterion) => (
-            <label
-              key={criterion.id}
-              htmlFor={`need-${criterion.id}`}
-              className="flex items-start gap-3 rounded-lg p-2 hover:bg-muted"
-            >
-              <input
-                id={`need-${criterion.id}`}
-                type="checkbox"
-                value={criterion.id}
-                className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
-                aria-invalid={Boolean(errors.needs)}
-                aria-describedby={`need-desc-${criterion.id}`}
-                {...register("needs")}
-              />
-              <span>
-                <span className="block font-medium">{criterion.label}</span>
-                <span
-                  id={`need-desc-${criterion.id}`}
-                  className="block text-sm text-muted-foreground"
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {ACCESSIBILITY_CRITERIA.map((criterion) => (
+              <li key={criterion.id}>
+                <label
+                  htmlFor={`need-${criterion.id}`}
+                  className="flex h-full items-start gap-3 rounded-lg p-2 hover:bg-muted"
                 >
-                  {criterion.description}
-                </span>
-              </span>
-            </label>
-          ))}
+                  <input
+                    id={`need-${criterion.id}`}
+                    type="checkbox"
+                    value={criterion.id}
+                    className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+                    aria-invalid={Boolean(errors.needs)}
+                    aria-describedby={`need-desc-${criterion.id}`}
+                    {...register("needs")}
+                  />
+                  <span>
+                    <span className="block font-medium">{criterion.label}</span>
+                    <span
+                      id={`need-desc-${criterion.id}`}
+                      className="block text-sm text-muted-foreground"
+                    >
+                      {criterion.description}
+                    </span>
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
           {errors.needs ? (
             <p
               id="needs-error"
@@ -288,6 +310,9 @@ export function CandidateForm() {
             type="checkbox"
             className="mt-1 size-4 accent-primary focus-visible:ring-3 focus-visible:ring-ring/50"
             aria-invalid={Boolean(errors.consent)}
+            aria-describedby={
+              errors.consent ? "candidato-consentimento-error" : undefined
+            }
             {...register("consent")}
           />
           <span>

@@ -43,18 +43,18 @@ model Candidate {
 }
 
 model Company {
-  id              String                  @id @default(cuid())
-  name            String
-  city            String
-  state           String
-  about           String
-  email           String                  @unique
-  passwordHash    String
-  consentAt       DateTime
-  createdAt       DateTime                @default(now())
-  updatedAt       DateTime                @updatedAt
-  accessibility   CompanyAccessibility[]
-  jobs            Job[]
+  id            String                 @id @default(cuid())
+  name          String
+  city          String
+  state         String
+  about         String
+  email         String                 @unique
+  passwordHash  String
+  consentAt     DateTime
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  accessibility CompanyAccessibility[]
+  jobs          Job[]
 }
 
 model AccessibilityCriterion {
@@ -69,8 +69,8 @@ model AccessibilityCriterion {
 model CandidateNeed {
   candidateId String
   criterionId String
-  candidate   Candidate               @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-  criterion   AccessibilityCriterion  @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  candidate   Candidate              @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  criterion   AccessibilityCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
 
   @@id([candidateId, criterionId])
 }
@@ -78,8 +78,8 @@ model CandidateNeed {
 model CompanyAccessibility {
   companyId   String
   criterionId String
-  company     Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  criterion   AccessibilityCriterion  @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  company     Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  criterion   AccessibilityCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
 
   @@id([companyId, criterionId])
 }
@@ -90,6 +90,7 @@ model Job {
   title        String
   companyId    String
   company      Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  fieldArea    String
   location     String
   modality     WorkModality
   contractType ContractType
@@ -101,6 +102,11 @@ model Job {
   updatedAt    DateTime       @updatedAt
   criteria     JobCriterion[]
   applications Application[]
+
+  @@index([location])
+  @@index([fieldArea])
+  @@index([createdAt])
+  @@index([companyId])
 }
 
 model JobCriterion {
@@ -110,6 +116,7 @@ model JobCriterion {
   criterion   AccessibilityCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
 
   @@id([jobId, criterionId])
+  @@index([criterionId])
 }
 
 model Application {

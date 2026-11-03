@@ -1,11 +1,13 @@
 "use client";
 
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MenuIcon, UsersIcon } from "lucide-react";
 
 import { useSession } from "@/components/providers/session-provider";
-import { buttonVariants } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -27,6 +29,7 @@ function navForRole(role: "candidato" | "empresa" | null) {
   if (role === "empresa") {
     return [
       { href: "/", label: "Início" },
+      { href: "/vagas", label: "Vagas" },
       { href: "/empresa", label: "Área da empresa" },
     ];
   }
@@ -51,6 +54,35 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { user, logout } = useSession();
   const navItems = navForRole(user?.role ?? null);
+  const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const titleId = useId();
+  const descId = useId();
+  const cancelRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!confirmLogoutOpen) {
+      return;
+    }
+    cancelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setConfirmLogoutOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [confirmLogoutOpen]);
+
+  async function confirmLogout() {
+    setLoggingOut(true);
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+      setConfirmLogoutOpen(false);
+    }
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur">
@@ -88,15 +120,24 @@ export function SiteHeader() {
             );
           })}
           {user ? (
-            <button
-              type="button"
-              className="rounded-full px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-              onClick={() => {
-                void logout();
-              }}
-            >
-              Sair
-            </button>
+            <div className="ml-1 flex items-center gap-2 border-l border-border pl-3">
+              <Avatar
+                name={user.name}
+                seed={user.id}
+                size="sm"
+                decorative
+              />
+              <span className="max-w-[9rem] truncate text-sm font-medium text-foreground">
+                {user.name}
+              </span>
+              <button
+                type="button"
+                className="rounded-full px-3 py-2 text-sm font-medium hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                onClick={() => setConfirmLogoutOpen(true)}
+              >
+                Sair
+              </button>
+            </div>
           ) : null}
         </nav>
 
@@ -129,23 +170,84 @@ export function SiteHeader() {
                 </Link>
               ))}
               {user ? (
-                <button
-                  type="button"
-                  className={cn(
-                    buttonVariants({ variant: "ghost" }),
-                    "h-11 justify-start",
-                  )}
-                  onClick={() => {
-                    void logout();
-                  }}
-                >
-                  Sair
-                </button>
+                <>
+                  <div className="flex items-center gap-3 rounded-xl bg-muted/60 px-3 py-2">
+                    <Avatar
+                      name={user.name}
+                      seed={user.id}
+                      size="sm"
+                      decorative
+                    />
+                    <span className="truncate text-sm font-medium">
+                      {user.name}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className={cn(
+                      buttonVariants({ variant: "ghost" }),
+                      "h-11 justify-start",
+                    )}
+                    onClick={() => setConfirmLogoutOpen(true)}
+                  >
+                    Sair
+                  </button>
+                </>
               ) : null}
             </nav>
           </SheetContent>
         </Sheet>
       </div>
+
+      {confirmLogoutOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && !loggingOut) {
+              setConfirmLogoutOpen(false);
+            }
+          }}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+            aria-describedby={descId}
+            className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-lg"
+          >
+            <h2 id={titleId} className="text-xl font-bold tracking-tight">
+              Sair da conta?
+            </h2>
+            <p id={descId} className="mt-2 text-muted-foreground">
+              Você precisará entrar de novo para ver vagas, candidaturas ou a
+              área da empresa.
+            </p>
+            <div className="mt-6 flex flex-wrap justify-end gap-3">
+              <Button
+                ref={cancelRef}
+                type="button"
+                variant="outline"
+                className="h-11"
+                disabled={loggingOut}
+                onClick={() => setConfirmLogoutOpen(false)}
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                className="h-11"
+                disabled={loggingOut}
+                onClick={() => {
+                  void confirmLogout();
+                }}
+              >
+                {loggingOut ? "Saindo…" : "Sair"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }

@@ -2,7 +2,7 @@
 
 Lista da equipe para cada entrega quinzenal, derivada das diretrizes WCAG e dos critérios de aceite do cronograma. Uma entrega só fecha quando os itens aplicáveis à interface daquele ciclo estão atendidos.
 
-Como usar: percorrer o fluxo entregue do início ao fim, inclusive o caso de erro, só com teclado. Marcar cada item como atende, não atende ou não se aplica, e anotar a correção. Repetir com leitor de tela a partir do Ciclo 2.
+Como usar: percorrer o fluxo entregue do início ao fim, inclusive o caso de erro, só com teclado. Marcar cada item como atende, não atende ou não se aplica, e anotar a correção. Repetir com leitor de tela (VoiceOver, NVDA ou TalkBack) a partir do Ciclo 2.
 
 ## Itens
 
@@ -63,4 +63,31 @@ Fluxos conferidos: início (`/`) e cadastro de candidato (`/cadastro/candidato`)
 
 Ensaio feito com Playwright (`e2e/ciclo1-teclado.spec.ts`) em 05/10/2026.
 
-Pendência registrada para o Ciclo 2, sem impedir esta entrega: nem todo campo envia `aria-describedby` apontando para a dica e para o erro. O rótulo e o alerta existem. O teste com leitor de tela também fica para o Ciclo 2, quando o cadastro for o fluxo entregue.
+## Verificação do Ciclo 2 (leitores de tela)
+
+Compatibilidade com leitores nativos (VoiceOver, NVDA, TalkBack) — não há widget de TTS embutido. Escopo: todas as rotas com `main#conteudo`, `h1`, título de documento e skip link.
+
+| Item | Situação |
+| ---- | -------- |
+| `aria-describedby` | Campos dos formulários de login, candidato, empresa, candidatura e publicar vaga apontam para dica e/ou erro via `describedByIds` |
+| Resumo de erros | `#form-error-summary` recebe foco e `scrollIntoView` após submit inválido (`role="alert"`, `aria-live="assertive"`) |
+| Títulos de página | Layouts com `metadata.title` em entrar, cadastros, vagas, detalhe, candidaturas, empresa e acesso negado |
+| Listas dinâmicas | Contagem de vagas filtradas com `aria-live="polite"`; sucesso de candidatura e publicação de vaga anunciados |
+| Tabelas | Candidaturas (candidato e empresa) com `caption` para leitores de tela |
+| Landmarks | `header` + `nav`, `main#conteudo`, rodapé; skip link “Pular para o conteúdo principal” |
+
+Ensaios automatizados: `e2e/ciclo1-teclado.spec.ts` e `e2e/smoke.spec.ts` (foco no resumo de erros). Ensaio manual com leitor de tela permanece na validação com usuários do Ciclo 4.
+
+## Verificação do Ciclo 3 (publicação, busca e responsividade)
+
+Fluxos: `/empresa` (publicar/editar), `/vagas` (filtros + paginação), `/vagas/[slug]`.
+
+| Item | Situação |
+| ---- | -------- |
+| Teclado e foco | Formulário de publicação/edição usa resumo de erros com foco; filtros de busca navegáveis |
+| Contraste | Mesma paleta do Ciclo 1; cartões e filtros em `bg-card` / `bg-background` |
+| Busca | Contagem com `aria-live`; paginação com `nav` nomeada |
+| Responsividade | Filtros em grid sm/md; colunas de tabela ocultas em telas estreitas; ensaio viewport 390×844 |
+| Edição | `/empresa/vagas/[id]` com `h1` e link de retorno |
+
+Ensaios: `e2e/ciclo3-vagas.spec.ts` e `e2e/smoke.spec.ts` (03/11/2026).

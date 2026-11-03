@@ -70,7 +70,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: backend, frontend
 - Issue: #7
 - Entrega: a empresa cadastra e lista vagas com critérios de acessibilidade obrigatórios. A edição da vaga entra aqui; a exclusão fica no RF09. Neste ciclo também se verifica teclado, foco visível e contraste nas telas novas de vaga.
-- Protótipo: formulário de publicação em `/empresa`, critérios obrigatórios na validação da interface, listagem a partir dos dados locais. Sem edição.
+- Entregue no Ciclo 3: `POST/PATCH /vagas`, `GET /vagas/minhas`, formulário em `/empresa`, edição em `/empresa/vagas/[id]`.
 
 ### RF04 Busca de vagas
 
@@ -80,7 +80,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: backend, frontend
 - Issue: #8
 - Entrega: busca por área de atuação, localidade e tipo de adaptação, com listagem paginada.
-- Protótipo: `/vagas` filtra pelos critérios de acessibilidade e exibe a localidade. Não há campo de área de atuação nem paginação no servidor.
+- Entregue no Ciclo 3: `GET /vagas` com `q`, `location`, `fieldArea`, `criteria`, `page` e `pageSize`; tela `/vagas` consome a API.
 
 ### RF05 Matching de perfil e vaga
 
@@ -162,7 +162,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: backend
 - Issue: #16
 - Entrega: índices no PostgreSQL para a busca de vagas permanecer dentro do limite definido na proposta.
-- Protótipo: a busca filtra a lista em memória. Não há índice.
+- Entregue no Ciclo 3: índices em `Job(location)`, `Job(fieldArea)`, `Job(createdAt)`, `Job(companyId)` e `JobCriterion(criterionId)`.
 
 ### RNF03 Responsividade e ajustes visuais
 
@@ -172,7 +172,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: frontend
 - Issue: #17
 - Entrega: layout utilizável em smartphone, tablet e desktop, com alto contraste e ajuste do tamanho da fonte.
-- Protótipo: barra de alto contraste e de tamanho da fonte em todas as páginas. A revisão formal de smartphone, tablet e desktop fica para o Ciclo 3.
+- Entregue no Ciclo 3: filtros e tabelas de `/vagas` e `/empresa` revisados em sm/md/lg; barra de contraste e fonte mantida; ensaio mobile em `e2e/ciclo3-vagas.spec.ts`.
 
 ### RNF04 Proteção de dados pessoais
 

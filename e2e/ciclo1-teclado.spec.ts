@@ -76,10 +76,8 @@ test("cadastro de candidato avança por tab e anuncia erro", async ({
   await page.getByRole("button", { name: "Criar conta" }).focus();
   await page.keyboard.press("Enter");
 
-  const resumo = page
-    .getByRole("alert")
-    .filter({ hasText: /erros? no formulário/i });
+  const resumo = page.locator("#form-error-summary");
   await expect(resumo).toBeVisible();
-  await expect(nome).toBeFocused();
+  await expect(resumo).toBeFocused();
   await expect(nome).toHaveAttribute("aria-invalid", "true");
 });

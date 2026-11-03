@@ -40,6 +40,7 @@ export interface PublishJobInput {
 }
 
 export interface CandidateRegisterInput {
+  id?: string;
   name: string;
   email: string;
   phone: string;
@@ -49,6 +50,7 @@ export interface CandidateRegisterInput {
 }
 
 export interface CompanyRegisterInput {
+  id?: string;
   name: string;
   city: string;
   state: string;
@@ -182,8 +184,13 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const saveCandidate = useCallback(
     (input: CandidateRegisterInput) => {
       const nextCandidate: CandidateProfile = {
-        id: "candidato-atual",
-        ...input,
+        id: input.id ?? "candidato-atual",
+        name: input.name,
+        email: input.email,
+        phone: input.phone,
+        city: input.city,
+        about: input.about,
+        needs: input.needs,
       };
       setCandidate(nextCandidate);
       return nextCandidate;
@@ -194,10 +201,20 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const saveCompany = useCallback(
     (input: CompanyRegisterInput) => {
       const company: Company = {
-        id: `empresa-${slugify(input.name) || crypto.randomUUID().slice(0, 8)}`,
-        ...input,
+        id:
+          input.id ??
+          `empresa-${slugify(input.name) || crypto.randomUUID().slice(0, 8)}`,
+        name: input.name,
+        email: input.email,
+        city: input.city,
+        state: input.state,
+        about: input.about,
+        accessibilityOffered: input.accessibilityOffered,
       };
-      setExtraCompanies((current) => [company, ...current]);
+      setExtraCompanies((current) => [
+        company,
+        ...current.filter((item) => item.id !== company.id),
+      ]);
       setCurrentCompanyId(company.id);
       return company;
     },

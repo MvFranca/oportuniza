@@ -46,6 +46,28 @@ export const ACCESSIBILITY_CRITERIA = [
 export type AccessibilityCriterionId =
   (typeof ACCESSIBILITY_CRITERIA)[number]["id"];
 
+export const JOB_FIELD_AREAS = [
+  { id: "tecnologia", label: "Tecnologia" },
+  { id: "administrativo", label: "Administrativo" },
+  { id: "atendimento", label: "Atendimento" },
+  { id: "educacao", label: "Educação" },
+  { id: "saude", label: "Saúde" },
+  { id: "operacoes", label: "Operações" },
+  { id: "outro", label: "Outro" },
+] as const;
+
+export type JobFieldAreaId = (typeof JOB_FIELD_AREAS)[number]["id"];
+
+export const JOB_FIELD_AREA_LABELS: Record<JobFieldAreaId, string> = {
+  tecnologia: "Tecnologia",
+  administrativo: "Administrativo",
+  atendimento: "Atendimento",
+  educacao: "Educação",
+  saude: "Saúde",
+  operacoes: "Operações",
+  outro: "Outro",
+};
+
 export type WorkModality = "presencial" | "hibrido" | "remoto";
 export type ContractType = "clt" | "estagio" | "pj";
 export type ApplicationStatus =
@@ -70,6 +92,7 @@ export interface Job {
   slug: string;
   title: string;
   companyId: string;
+  fieldArea: JobFieldAreaId;
   location: string;
   modality: WorkModality;
   contractType: ContractType;
@@ -79,6 +102,7 @@ export interface Job {
   activities: string[];
   requirements: string[];
   createdAt: string;
+  company?: Company;
 }
 
 export interface CandidateProfile {

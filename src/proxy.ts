@@ -17,22 +17,26 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const candidateArea =
-    pathname === "/vagas" ||
-    pathname.startsWith("/vagas/") ||
-    pathname === "/candidaturas" ||
-    pathname.startsWith("/candidaturas/");
+  const candidateOnly =
+    pathname === "/candidaturas" || pathname.startsWith("/candidaturas/");
   const companyArea =
     pathname === "/empresa" || pathname.startsWith("/empresa/");
 
-  if (
-    (candidateArea && session.role !== "candidato") ||
-    (companyArea && session.role !== "empresa")
-  ) {
+  // Busca e anúncios (/vagas): candidato e empresa. Candidaturas: só candidato.
+  if (candidateOnly && session.role !== "candidato") {
     const url = request.nextUrl.clone();
     url.pathname = "/acesso-negado";
     url.search = "";
-    url.searchParams.set("area", candidateArea ? "candidato" : "empresa");
+    url.searchParams.set("area", "candidato");
+    url.searchParams.set("conta", session.role);
+    return NextResponse.redirect(url);
+  }
+
+  if (companyArea && session.role !== "empresa") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/acesso-negado";
+    url.search = "";
+    url.searchParams.set("area", "empresa");
     url.searchParams.set("conta", session.role);
     return NextResponse.redirect(url);
   }
