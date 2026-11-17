@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { LibrasPlaceholder } from "@/components/a11y/libras-placeholder";
+import { LibrasPlayer } from "@/components/a11y/libras-player";
 import { CompanyForm } from "@/components/forms/company-form";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -23,7 +23,7 @@ export default function CompanyRegisterPage() {
         </Link>
       </p>
       <div className="mt-8 grid gap-6">
-        <LibrasPlaceholder title="Como publicar uma vaga inclusiva" />
+        <LibrasPlayer videoId="cadastro-empresa" />
         <CompanyForm />
       </div>
     </main>

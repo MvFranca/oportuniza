@@ -11,7 +11,7 @@ Como usar: percorrer o fluxo entregue do início ao fim, inclusive o caso de err
 3. **Contraste de texto.** Texto comum com pelo menos 4,5:1. Texto grande (a partir de 24px, ou 18,7px em negrito) com pelo menos 3:1.
 4. **Rótulos.** Cada campo, botão e link tem nome descritivo reconhecível por leitor de tela. Ícone sem texto visível tem `aria-label` ou texto só para leitor.
 5. **Erros de formulário.** A mensagem fica associada ao campo, o resumo recebe foco e o leitor é informado do erro.
-6. **Alternativa textual.** Imagem e ícone que transmitem informação têm alternativa. Vídeo em Libras, quando existir, tem legenda e transcrição.
+6. **Alternativa textual.** Imagem e ícone que transmitem informação têm alternativa. Instruções em Libras usam texto selecionável no VLibras.
 7. **Idioma e estrutura.** A página declara `lang="pt-BR"`, tem um `h1` e um link para pular ao conteúdo.
 
 ## Paleta medida em 05/10/2026

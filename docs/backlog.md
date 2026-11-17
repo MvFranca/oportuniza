@@ -132,15 +132,15 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Entrega: exclusão de vagas e edição e exclusão dos perfis de candidato e de empresa. A edição da vaga começa no RF03.
 - Protótipo: não há exclusão nem edição de perfil.
 
-### RF10 Vídeos em Libras
+### RF10 Instruções em Libras
 
 - Prioridade: alta
 - Ciclo: 5 (01/12/2026)
 - Responsável: Marcos Vinicius
 - Frente: frontend
 - Issue: #14
-- Entrega: vídeos com interpretação em Libras nas telas de cadastro e de candidatura, com legenda e transcrição. Se a gravação atrasar, a transcrição permanece publicada. No mesmo ciclo fecham a auditoria WCAG de todos os fluxos, a validação com usuários, a implantação da versão de demonstração e o rascunho da documentação técnica.
-- Protótipo: bloco reservado ao vídeo, com texto no lugar da gravação.
+- Entrega: instruções em Libras nas telas de cadastro e de candidatura via VLibras, com texto curto selecionável. No mesmo ciclo fecham a auditoria WCAG de todos os fluxos, a validação com usuários, a implantação da versão de demonstração e o rascunho da documentação técnica.
+- Situação: parcial via **VLibras Widget** (gratuito, sem token). Botão flutuante oficial + FAB de acessibilidade abaixo + painéis de instrução. Guia: [libras-como-inserir-videos.md](libras-como-inserir-videos.md).
 
 ## Requisitos não funcionais
 

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
+import { AccessibilityFab } from "@/components/a11y/accessibility-fab";
 import { SkipLink } from "@/components/a11y/skip-link";
-import { AccessibilityToolbar } from "@/components/a11y/accessibility-toolbar";
+import { VLibrasProvider } from "@/components/a11y/vlibras-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { AccessibilityProvider } from "@/components/providers/accessibility-provider";
@@ -35,11 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <AccessibilityProvider>
           <AppDataProvider>
             <SessionProvider>
-              <SkipLink />
-              <AccessibilityToolbar />
-              <SiteHeader />
-              <div className="flex flex-1 flex-col">{children}</div>
-              <SiteFooter />
+              <VLibrasProvider>
+                <SkipLink />
+                <SiteHeader />
+                <div className="flex flex-1 flex-col">{children}</div>
+                <SiteFooter />
+                <AccessibilityFab />
+              </VLibrasProvider>
             </SessionProvider>
           </AppDataProvider>
         </AccessibilityProvider>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Building2Icon, MapPinIcon } from "lucide-react";
 
-import { LibrasPlaceholder } from "@/components/a11y/libras-placeholder";
+import { LibrasPlayer } from "@/components/a11y/libras-player";
 import { ApplicationForm } from "@/components/forms/application-form";
 import { FormCard } from "@/components/forms/form-card";
 import { CriteriaList } from "@/components/jobs/compatibility-badge";
@@ -316,7 +316,7 @@ export default function JobDetailPage() {
                 </p>
               </section>
 
-              <LibrasPlaceholder title="Como se candidatar a uma vaga" />
+              <LibrasPlayer videoId="candidatura" />
 
               <section className="grid gap-4">
                 <h2 className="text-2xl font-bold tracking-tight">

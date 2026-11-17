@@ -33,7 +33,7 @@ const FEATURES = [
   {
     title: "Instruções em Libras",
     description:
-      "Cadastro e candidatura contam com vídeos explicativos com interpretação em Libras.",
+      "Cadastro e candidatura têm textos curtos traduzíveis pelo VLibras no botão flutuante.",
     icon: HandHelpingIcon,
   },
 ];

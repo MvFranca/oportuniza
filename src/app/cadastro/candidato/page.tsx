@@ -1,4 +1,4 @@
-import { LibrasPlaceholder } from "@/components/a11y/libras-placeholder";
+import { LibrasPlayer } from "@/components/a11y/libras-player";
 import { CandidateForm } from "@/components/forms/candidate-form";
 
 export default function CandidateRegisterPage() {
@@ -10,7 +10,7 @@ export default function CandidateRegisterPage() {
         e os filtros da busca de vagas.
       </p>
       <div className="mt-8 grid gap-6">
-        <LibrasPlaceholder title="Como criar seu cadastro no OPORTUNIZA" />
+        <LibrasPlayer videoId="cadastro-candidato" />
         <CandidateForm />
       </div>
     </main>
