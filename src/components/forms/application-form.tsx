@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -8,11 +8,14 @@ import { CheckCircle2Icon } from "lucide-react";
 
 import { describedByIds, Field, SubmitButton } from "@/components/forms/field";
 import { FormErrorSummary } from "@/components/forms/form-error-summary";
-import { useAppData } from "@/components/providers/app-data-provider";
 import { useSession } from "@/components/providers/session-provider";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  createApplication,
+  listMyApplications,
+} from "@/lib/applications-client";
 import { collectFormErrors, focusFormErrorSummary } from "@/lib/form-a11y";
 import type { Job } from "@/types/domain";
 
@@ -41,20 +44,29 @@ interface ApplicationFormProps {
 }
 
 export function ApplicationForm({ job }: ApplicationFormProps) {
-  const { applyToJob, candidate, applications } = useAppData();
-  const { user } = useSession();
+  const { user, ready } = useSession();
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [alreadyApplied, setAlreadyApplied] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const successRef = useRef<HTMLDivElement>(null);
   const isCompanyAccount = user?.role === "empresa";
+  const isCandidate = user?.role === "candidato";
 
-  const alreadyApplied = useMemo(
-    () =>
-      applications.some(
-        (application) =>
-          application.jobId === job.id && application.email === candidate.email,
-      ),
-    [applications, candidate.email, job.id],
-  );
+  useEffect(() => {
+    if (!ready || !isCandidate) return;
+    let cancelled = false;
+    void listMyApplications()
+      .then((items) => {
+        if (cancelled) return;
+        setAlreadyApplied(items.some((item) => item.jobId === job.id));
+      })
+      .catch(() => {
+        if (!cancelled) setAlreadyApplied(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isCandidate, job.id, ready]);
 
   useEffect(() => {
     if (submittedId) {
@@ -69,9 +81,9 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      candidateName: candidate.name,
-      email: candidate.email,
-      phone: candidate.phone,
+      candidateName: user?.name ?? "",
+      email: user?.email ?? "",
+      phone: user?.phone ?? "",
       presentation: "",
       lgpd: false,
     },
@@ -79,18 +91,34 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
 
   const formErrors = collectFormErrors(errors, [...FIELDS]);
 
-  function onSubmit(values: FormValues) {
-    if (isCompanyAccount) {
+  async function onSubmit(values: FormValues) {
+    if (isCompanyAccount || !isCandidate) {
       return;
     }
-    const application = applyToJob({
-      jobId: job.id,
-      candidateName: values.candidateName,
-      email: values.email,
-      phone: values.phone ?? "",
-      presentation: values.presentation ?? "",
-    });
-    setSubmittedId(application.id);
+    setSubmitError(null);
+    try {
+      const application = await createApplication({
+        jobId: job.id,
+        candidateName: values.candidateName,
+        phone: values.phone ?? "",
+        presentation: values.presentation ?? "",
+      });
+      setSubmittedId(application.id);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível enviar a candidatura.",
+      );
+    }
+  }
+
+  if (!ready) {
+    return (
+      <p className="text-sm text-muted-foreground" role="status">
+        Carregando formulário…
+      </p>
+    );
   }
 
   if (isCompanyAccount) {
@@ -100,6 +128,17 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
         <AlertDescription>
           Contas de empresa podem ver o anúncio, mas não se candidatar. Use uma
           conta de candidato para enviar inscrição.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  if (!isCandidate) {
+    return (
+      <Alert className="border-border bg-muted/40 p-4">
+        <AlertTitle>Entre para se candidatar</AlertTitle>
+        <AlertDescription>
+          Faça login com uma conta de candidato para enviar a inscrição.
         </AlertDescription>
       </Alert>
     );
@@ -133,10 +172,16 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
       aria-describedby="candidatura-intro"
     >
       <p id="candidatura-intro" className="text-sm text-muted-foreground">
-        Todos os campos possuem rótulo e instrução para leitores de tela.
+        Todos os campos possuem rótulo e instrução para leitores de tela. A
+        inscrição é gravada no servidor.
       </p>
 
       {isSubmitted ? <FormErrorSummary errors={formErrors} /> : null}
+      {submitError ? (
+        <p role="alert" className="text-sm text-destructive">
+          {submitError}
+        </p>
+      ) : null}
 
       <Field
         id="nome"
@@ -162,7 +207,7 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
       <Field
         id="email"
         label="E-mail"
-        hint="Usaremos para enviar o retorno da empresa."
+        hint="Usaremos o e-mail da sua conta autenticada."
         error={errors.email?.message}
         required
       >
@@ -171,6 +216,7 @@ export function ApplicationForm({ job }: ApplicationFormProps) {
           type="email"
           autoComplete="email"
           className="h-11"
+          readOnly
           aria-invalid={Boolean(errors.email)}
           aria-describedby={describedByIds("email", true, Boolean(errors.email))}
           {...register("email")}

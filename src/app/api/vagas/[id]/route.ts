@@ -12,3 +12,15 @@ export async function PATCH(
     { requireSession: true },
   );
 }
+
+export async function DELETE(
+  _request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  const { id } = await context.params;
+  return proxyToApi(
+    `/vagas/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+    { requireSession: true },
+  );
+}

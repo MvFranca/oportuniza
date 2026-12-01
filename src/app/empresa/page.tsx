@@ -19,6 +19,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  listCompanyApplications,
+  updateApplicationStatus as patchApplicationStatus,
+  type ApplicationRecord,
+} from "@/lib/applications-client";
 import { listMyJobs } from "@/lib/jobs-client";
 import { getCriterionLabel } from "@/lib/workplace-accessibility";
 import { cn } from "@/lib/utils";
@@ -40,11 +45,15 @@ const STATUS_OPTIONS: ApplicationStatus[] = [
 
 export default function CompanyAreaPage() {
   const { user, ready: sessionReady } = useSession();
-  const { currentCompany, applications, updateApplicationStatus } =
-    useAppData();
+  const { currentCompany } = useAppData();
   const [companyJobs, setCompanyJobs] = useState<Job[]>([]);
+  const [companyApplications, setCompanyApplications] = useState<
+    ApplicationRecord[]
+  >([]);
   const [loadingJobs, setLoadingJobs] = useState(true);
+  const [loadingApps, setLoadingApps] = useState(true);
   const [jobsError, setJobsError] = useState<string | null>(null);
+  const [appsError, setAppsError] = useState<string | null>(null);
 
   const refreshJobs = useCallback(async () => {
     setLoadingJobs(true);
@@ -63,11 +72,29 @@ export default function CompanyAreaPage() {
     }
   }, []);
 
+  const refreshApplications = useCallback(async () => {
+    setLoadingApps(true);
+    setAppsError(null);
+    try {
+      setCompanyApplications(await listCompanyApplications());
+    } catch (error) {
+      setAppsError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível carregar as candidaturas.",
+      );
+      setCompanyApplications([]);
+    } finally {
+      setLoadingApps(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (sessionReady && user?.role === "empresa") {
       void refreshJobs();
+      void refreshApplications();
     }
-  }, [refreshJobs, sessionReady, user?.role]);
+  }, [refreshApplications, refreshJobs, sessionReady, user?.role]);
 
   if (!sessionReady) {
     return (
@@ -110,10 +137,25 @@ export default function CompanyAreaPage() {
     ? `${currentCompany.city}, ${currentCompany.state}`
     : null;
   const accessibilityOffered = currentCompany?.accessibilityOffered ?? [];
-  const companyApplications = applications.filter((application) =>
-    companyJobs.some((job) => job.id === application.jobId),
-  );
   const defaultLocation = companyPlace ?? "";
+
+  async function handleStatusChange(
+    applicationId: string,
+    status: ApplicationStatus,
+  ) {
+    try {
+      const updated = await patchApplicationStatus(applicationId, status);
+      setCompanyApplications((current) =>
+        current.map((item) => (item.id === applicationId ? updated : item)),
+      );
+    } catch (error) {
+      setAppsError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível atualizar o status.",
+      );
+    }
+  }
 
   return (
     <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 py-10">
@@ -215,7 +257,15 @@ export default function CompanyAreaPage() {
         <h2 className="text-2xl font-bold tracking-tight">
           Candidatos inscritos
         </h2>
-        {companyApplications.length === 0 ? (
+        {loadingApps ? (
+          <p className="text-muted-foreground" role="status">
+            Carregando candidaturas…
+          </p>
+        ) : appsError ? (
+          <p role="alert" className="text-sm text-destructive">
+            {appsError}
+          </p>
+        ) : companyApplications.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-8">
             <p className="text-muted-foreground">
               Ainda não há candidaturas nas vagas desta empresa.
@@ -238,9 +288,11 @@ export default function CompanyAreaPage() {
               </TableHeader>
               <TableBody>
                 {companyApplications.map((application) => {
-                  const job = companyJobs.find(
-                    (item) => item.id === application.jobId,
-                  );
+                  const jobTitle =
+                    application.job?.title ??
+                    companyJobs.find((item) => item.id === application.jobId)
+                      ?.title ??
+                    "Vaga";
 
                   return (
                     <TableRow key={application.id}>
@@ -262,7 +314,7 @@ export default function CompanyAreaPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>{job?.title}</TableCell>
+                      <TableCell>{jobTitle}</TableCell>
                       <TableCell className="hidden md:table-cell">
                         <p>{application.email}</p>
                         <p>{application.phone}</p>
@@ -278,12 +330,12 @@ export default function CompanyAreaPage() {
                           id={`status-${application.id}`}
                           className="h-10 max-w-full rounded-lg border border-input bg-white px-2 text-sm focus-visible:ring-3 focus-visible:ring-ring/50 high-contrast:bg-black high-contrast:text-white"
                           value={application.status}
-                          onChange={(event) =>
-                            updateApplicationStatus(
+                          onChange={(event) => {
+                            void handleStatusChange(
                               application.id,
                               event.target.value as ApplicationStatus,
-                            )
-                          }
+                            );
+                          }}
                         >
                           {STATUS_OPTIONS.map((status) => (
                             <option key={status} value={status}>

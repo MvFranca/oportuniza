@@ -1,6 +1,6 @@
 # Modelo de dados
 
-Modelo conceitual e lógico do Oportuniza. O schema executável está em [backend/prisma/schema.prisma](../backend/prisma/schema.prisma). No Ciclo 2 (20/10/2026) candidato e empresa ganharam senha (hash) e consentimento, gravados pela API de cadastro. No Ciclo 3 (03/11/2026) as vagas passaram a ser publicadas, editadas e buscadas pela API NestJS, com área de atuação e índices de busca. Candidaturas ainda podem ser exercitadas no navegador até o Ciclo 4.
+Modelo conceitual e lógico do Oportuniza. O schema executável está em [backend/prisma/schema.prisma](../backend/prisma/schema.prisma). No Ciclo 2 (20/10/2026) candidato e empresa ganharam senha (hash) e consentimento, gravados pela API de cadastro. No Ciclo 3 (03/11/2026) as vagas passaram a ser publicadas, editadas e buscadas pela API NestJS, com área de atuação e índices de busca. Candidaturas são persistidas pela API NestJS (`POST/GET/PATCH /candidaturas`).
 
 ## Modelo conceitual
 
@@ -146,4 +146,4 @@ Status, com o valor do frontend entre parênteses quando o nome no banco difere:
 
 ## O que este modelo não inclui
 
-Senha e consentimento de candidato e de empresa, área de atuação da vaga e índices de busca já fazem parte deste schema. A persistência de candidaturas na API fica para o Ciclo 4.
+Senha e consentimento de candidato e de empresa, área de atuação da vaga, índices de busca e persistência de candidaturas já fazem parte deste schema e da API.

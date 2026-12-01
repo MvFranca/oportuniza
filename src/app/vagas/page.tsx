@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { searchJobs } from "@/lib/jobs-client";
-import { sortJobsByCompatibility } from "@/lib/matching";
 import {
   ACCESSIBILITY_CRITERIA,
   JOB_FIELD_AREAS,
@@ -51,12 +50,10 @@ export default function JobsPage() {
         criteria,
         page,
         pageSize: PAGE_SIZE,
+        sort:
+          sortByMatch && !isCompanyViewer ? "compatibility" : "recent",
       });
-      const items =
-        sortByMatch && !isCompanyViewer
-          ? sortJobsByCompatibility(result.items, candidate.needs)
-          : result.items;
-      setJobs(items);
+      setJobs(result.items);
       setTotal(result.total);
     } catch (err) {
       setError(
@@ -70,7 +67,6 @@ export default function JobsPage() {
       setLoading(false);
     }
   }, [
-    candidate.needs,
     criteria,
     fieldArea,
     isCompanyViewer,

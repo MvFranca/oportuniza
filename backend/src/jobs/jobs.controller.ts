@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -17,8 +18,11 @@ export class JobsController {
   constructor(private readonly jobs: JobsService) {}
 
   @Get()
-  search(@Query() query: Record<string, string | string[] | undefined>) {
-    return this.jobs.search(query);
+  search(
+    @Query() query: Record<string, string | string[] | undefined>,
+    @Req() request: Request,
+  ) {
+    return this.jobs.search(query, request.headers.cookie);
   }
 
   @Get("minhas")
@@ -43,5 +47,10 @@ export class JobsController {
     @Req() request: Request,
   ) {
     return this.jobs.update(id, body, request.headers.cookie);
+  }
+
+  @Delete(":id")
+  remove(@Param("id") id: string, @Req() request: Request) {
+    return this.jobs.remove(id, request.headers.cookie);
   }
 }

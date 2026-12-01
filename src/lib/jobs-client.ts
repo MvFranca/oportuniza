@@ -14,6 +14,7 @@ export interface JobSearchParams {
   criteria?: AccessibilityCriterionId[];
   page?: number;
   pageSize?: number;
+  sort?: "compatibility" | "recent";
 }
 
 export interface JobSearchResult {
@@ -64,9 +65,19 @@ export async function searchJobs(
   }
   query.set("page", String(params.page ?? 1));
   query.set("pageSize", String(params.pageSize ?? 10));
+  if (params.sort === "compatibility") {
+    query.set("sort", "compatibility");
+  }
 
   const response = await fetch(`/api/vagas?${query.toString()}`);
   return parseJson<JobSearchResult>(response);
+}
+
+export async function deleteJob(id: string): Promise<void> {
+  const response = await fetch(`/api/vagas/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+  await parseJson<{ ok: boolean }>(response);
 }
 
 export async function getJobBySlug(slug: string): Promise<Job> {

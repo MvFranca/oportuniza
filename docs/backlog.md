@@ -90,7 +90,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: backend
 - Issue: #9
 - Entrega: correspondência entre as necessidades do candidato e os critérios da vaga, com pontuação e ordenação das vagas recomendadas. A primeira versão é a interseção direta dos critérios; o refinamento da pontuação pode ficar para o ciclo seguinte se o algoritmo crescer.
-- Protótipo: percentual de necessidades cobertas em `src/lib/matching.ts`, calculado no navegador.
+- Situação: entregue. `GET /vagas?sort=compatibility` ordena pela interseção das necessidades do candidato autenticado antes da paginação.
 
 ### RF06 Candidatura acessível
 
@@ -100,7 +100,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: frontend, backend
 - Issue: #10
 - Entrega: candidatura concluída a partir de uma vaga recomendada, com confirmação perceptível por leitor de tela, inscrição gravada no banco e validação com usuários registrada neste ciclo.
-- Protótipo: formulário em `/vagas/[slug]`, resumo de erros e foco na mensagem de sucesso. Grava no navegador.
+- Situação: entregue. `POST /candidaturas` persiste no PostgreSQL; formulário em `/vagas/[slug]` consome a API.
 
 ### RF07 Painel do candidato
 
@@ -110,7 +110,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: frontend
 - Issue: #11
 - Entrega: o candidato acompanha o status de cada candidatura.
-- Protótipo: `/candidaturas` lista as inscrições locais.
+- Situação: entregue. `/candidaturas` lista via `GET /candidaturas/minhas`.
 
 ### RF08 Painel da empresa
 
@@ -120,7 +120,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: backend, frontend
 - Issue: #12
 - Entrega: a empresa vê e atualiza as candidaturas recebidas, restrita à própria conta.
-- Protótipo: `/empresa` altera o status das candidaturas locais, sem autenticação real.
+- Situação: entregue. `/empresa` usa `GET /candidaturas/empresa` e `PATCH /candidaturas/:id/status`.
 
 ### RF09 Edição e exclusão
 
@@ -130,7 +130,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: backend
 - Issue: #13
 - Entrega: exclusão de vagas e edição e exclusão dos perfis de candidato e de empresa. A edição da vaga começa no RF03.
-- Protótipo: não há exclusão nem edição de perfil.
+- Situação: parcial. `DELETE /vagas/:id` entregue; edição/exclusão de perfil ainda pendente.
 
 ### RF10 Instruções em Libras
 
@@ -140,7 +140,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: frontend
 - Issue: #14
 - Entrega: instruções em Libras nas telas de cadastro e de candidatura via VLibras, com texto curto selecionável. No mesmo ciclo fecham a auditoria WCAG de todos os fluxos, a validação com usuários, a implantação da versão de demonstração e o rascunho da documentação técnica.
-- Situação: parcial via **VLibras Widget** (gratuito, sem token). Botão flutuante oficial + FAB de acessibilidade abaixo + painéis de instrução. Guia: [libras-como-inserir-videos.md](libras-como-inserir-videos.md).
+- Situação: entregue no código via **VLibras Widget** (gratuito). Botão flutuante + FAB de acessibilidade + painéis. Guia: [libras-como-inserir-videos.md](libras-como-inserir-videos.md). Validação com usuários / demo pública ainda são etapas de processo.
 
 ## Requisitos não funcionais
 

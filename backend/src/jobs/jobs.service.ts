@@ -21,14 +21,22 @@ import { FIELD_AREA_IDS } from "./field-areas";
 export class JobsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async search(query: Record<string, string | string[] | undefined>) {
+  async search(
+    query: Record<string, string | string[] | undefined>,
+    cookieHeader?: string,
+  ) {
     const page = Math.max(1, Number(text(query.page)) || 1);
     const pageSize = Math.min(50, Math.max(1, Number(text(query.pageSize)) || 10));
     const q = text(query.q).toLowerCase();
     const location = text(query.location);
     const fieldArea = text(query.fieldArea);
     const modality = text(query.modality);
+    const sort = text(query.sort);
     const criteria = parseCriteria(query.criteria);
+    const candidateNeeds =
+      sort === "compatibility"
+        ? await this.candidateNeedsFromCookie(cookieHeader)
+        : [];
 
     const where: Prisma.JobWhereInput = {
       AND: [
@@ -59,6 +67,46 @@ export class JobsService {
       ],
     };
 
+    if (sort === "compatibility" && candidateNeeds.length > 0) {
+      const rows = await this.prisma.job.findMany({
+        where,
+        include: {
+          criteria: true,
+          company: {
+            include: { accessibility: true },
+          },
+        },
+      });
+
+      const scored = rows
+        .map((job) => ({
+          job,
+          score: compatibilityScore(
+            job.criteria.map((item) => item.criterionId),
+            candidateNeeds,
+          ),
+        }))
+        .sort((left, right) => {
+          if (right.score !== left.score) {
+            return right.score - left.score;
+          }
+          return left.job.title.localeCompare(right.job.title, "pt-BR");
+        });
+
+      const total = scored.length;
+      const pageRows = scored.slice((page - 1) * pageSize, page * pageSize);
+
+      return {
+        items: pageRows.map(({ job, score }) => ({
+          ...this.toJob(job),
+          compatibility: score,
+        })),
+        total,
+        page,
+        pageSize,
+      };
+    }
+
     const [total, rows] = await this.prisma.$transaction([
       this.prisma.job.count({ where }),
       this.prisma.job.findMany({
@@ -81,6 +129,22 @@ export class JobsService {
       page,
       pageSize,
     };
+  }
+
+  private async candidateNeedsFromCookie(cookieHeader?: string) {
+    const token = readCookie(cookieHeader, SESSION_COOKIE);
+    if (!token) {
+      return [] as string[];
+    }
+    const session = await readSession(token);
+    if (!session || session.role !== "candidato") {
+      return [] as string[];
+    }
+    const candidate = await this.prisma.candidate.findUnique({
+      where: { id: session.sub },
+      include: { needs: true },
+    });
+    return candidate?.needs.map((need) => need.criterionId) ?? [];
   }
 
   async getBySlug(slug: string) {
@@ -176,6 +240,19 @@ export class JobsService {
     });
 
     return this.toJob(job);
+  }
+
+  async remove(id: string, cookieHeader?: string) {
+    const session = await this.requireCompany(cookieHeader);
+    const existing = await this.prisma.job.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException("Vaga não encontrada.");
+    }
+    if (existing.companyId !== session.sub) {
+      throw new ForbiddenException("Só a empresa dona pode excluir esta vaga.");
+    }
+    await this.prisma.job.delete({ where: { id } });
+    return { ok: true };
   }
 
   private async requireCompany(cookieHeader?: string): Promise<SessionClaims> {
@@ -364,4 +441,14 @@ function parseCriteria(
     .split(",")
     .map((item) => item.trim())
     .filter((item) => CRITERION_IDS.has(item));
+}
+
+function compatibilityScore(jobCriteria: string[], candidateNeeds: string[]) {
+  if (candidateNeeds.length === 0) {
+    return 0;
+  }
+  const matched = candidateNeeds.filter((need) =>
+    jobCriteria.includes(need),
+  ).length;
+  return Math.round((matched / candidateNeeds.length) * 100);
 }
