@@ -1,7 +1,9 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  Patch,
   Post,
   Req,
   Res,
@@ -64,5 +66,40 @@ export class AuthController {
       throw new UnauthorizedException("Entre para continuar.");
     }
     return { user: await this.auth.userFromToken(token) };
+  }
+
+  @Patch("candidato")
+  async updateCandidate(
+    @Body() body: unknown,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.auth.updateCandidate(
+      body,
+      request.headers.cookie,
+    );
+    attachSession(response, result.token);
+    return { user: result.user };
+  }
+
+  @Patch("empresa")
+  async updateCompany(
+    @Body() body: unknown,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.auth.updateCompany(body, request.headers.cookie);
+    attachSession(response, result.token);
+    return { user: result.user };
+  }
+
+  @Delete("conta")
+  async deleteAccount(
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.auth.deleteAccount(request.headers.cookie);
+    clearSession(response);
+    return result;
   }
 }

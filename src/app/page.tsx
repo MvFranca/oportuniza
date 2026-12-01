@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Building2Icon,
@@ -11,9 +12,9 @@ import {
   UserRoundIcon,
 } from "lucide-react";
 
-import { useAppData } from "@/components/providers/app-data-provider";
 import { useSession } from "@/components/providers/session-provider";
 import { buttonVariants } from "@/components/ui/button";
+import { searchJobs } from "@/lib/jobs-client";
 import { cn } from "@/lib/utils";
 import { ACCESSIBILITY_CRITERIA } from "@/types/domain";
 
@@ -39,8 +40,9 @@ const FEATURES = [
 ];
 
 export default function HomePage() {
-  const { jobs, companies } = useAppData();
   const { user } = useSession();
+  const [jobCount, setJobCount] = useState<number | null>(null);
+  const [companyCount, setCompanyCount] = useState<number | null>(null);
   const vagasHref =
     user?.role === "candidato" || user?.role === "empresa"
       ? "/vagas"
@@ -48,6 +50,27 @@ export default function HomePage() {
   const empresaHref =
     user?.role === "empresa" ? "/empresa" : "/entrar?destino=/empresa";
   const candidatoHref = user ? "/vagas" : "/cadastro/candidato";
+
+  useEffect(() => {
+    let active = true;
+    searchJobs({ page: 1, pageSize: 50 })
+      .then((result) => {
+        if (!active) return;
+        setJobCount(result.total);
+        const companies = new Set(
+          result.items.map((job) => job.companyId).filter(Boolean),
+        );
+        setCompanyCount(companies.size);
+      })
+      .catch(() => {
+        if (!active) return;
+        setJobCount(null);
+        setCompanyCount(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 py-10">
@@ -99,13 +122,17 @@ export default function HomePage() {
               <dt className="text-sm text-primary-foreground/80">
                 Vagas anunciadas
               </dt>
-              <dd className="text-4xl font-bold">{jobs.length}</dd>
+              <dd className="text-4xl font-bold">
+                {jobCount === null ? "—" : jobCount}
+              </dd>
             </div>
             <div>
               <dt className="text-sm text-primary-foreground/80">
-                Empresas inclusivas cadastradas
+                Empresas na listagem atual
               </dt>
-              <dd className="text-4xl font-bold">{companies.length}</dd>
+              <dd className="text-4xl font-bold">
+                {companyCount === null ? "—" : companyCount}
+              </dd>
             </div>
             <div>
               <dt className="text-sm text-primary-foreground/80">

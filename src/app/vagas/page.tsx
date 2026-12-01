@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { XIcon } from "lucide-react";
 
 import { JobCard } from "@/components/jobs/job-card";
-import { useAppData } from "@/components/providers/app-data-provider";
 import { useSession } from "@/components/providers/session-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,9 +22,10 @@ import {
 const PAGE_SIZE = 6;
 
 export default function JobsPage() {
-  const { candidate } = useAppData();
   const { user } = useSession();
   const isCompanyViewer = user?.role === "empresa";
+  const candidateNeeds =
+    (user?.needs as AccessibilityCriterionId[] | undefined) ?? [];
   const [query, setQuery] = useState("");
   const [location, setLocation] = useState("");
   const [fieldArea, setFieldArea] = useState<JobFieldAreaId | "">("");
@@ -409,7 +409,7 @@ export default function JobsPage() {
               key={job.id}
               job={job}
               company={job.company}
-              candidateNeeds={candidate.needs}
+              candidateNeeds={candidateNeeds}
               showCompatibility={!isCompanyViewer}
             />
           ))

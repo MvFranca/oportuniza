@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -8,7 +9,14 @@ import { hash, compare } from "bcryptjs";
 
 import { PrismaService } from "../prisma.service";
 import { ACCESSIBILITY_CRITERIA, CRITERION_IDS } from "./criteria";
-import { readSession, signSession, type SessionRole } from "./session";
+import {
+  readCookie,
+  readSession,
+  SESSION_COOKIE,
+  signSession,
+  type SessionClaims,
+  type SessionRole,
+} from "./session";
 
 export interface PublicUser {
   id: string;
@@ -110,16 +118,7 @@ export class AuthService {
   }
 
   async userFromToken(token: string) {
-    let claims;
-    try {
-      claims = await readSession(token);
-    } catch {
-      claims = null;
-    }
-
-    if (!claims) {
-      throw new UnauthorizedException("Entre para continuar.");
-    }
+    const claims = await this.claimsFromToken(token);
 
     if (claims.role === "candidato") {
       const candidate = await this.prisma.candidate.findUnique({
@@ -140,6 +139,165 @@ export class AuthService {
       throw new UnauthorizedException("Entre para continuar.");
     }
     return this.toCompanyUser(company);
+  }
+
+  async updateCandidate(body: unknown, cookieHeader?: string) {
+    const session = await this.requireRole(cookieHeader, "candidato");
+    const input = this.candidateUpdateInput(body);
+
+    const candidate = await this.prisma.candidate.update({
+      where: { id: session.sub },
+      data: {
+        name: input.name,
+        phone: input.phone,
+        city: input.city,
+        about: input.about,
+        ...(input.password
+          ? { passwordHash: await hash(input.password, 10) }
+          : {}),
+        needs: {
+          deleteMany: {},
+          create: input.needs.map((criterionId) => ({ criterionId })),
+        },
+      },
+      include: { needs: true },
+    });
+
+    const user = this.toCandidateUser(candidate);
+    return { user, token: await this.tokenFor(user) };
+  }
+
+  async updateCompany(body: unknown, cookieHeader?: string) {
+    const session = await this.requireRole(cookieHeader, "empresa");
+    const input = this.companyUpdateInput(body);
+
+    const company = await this.prisma.company.update({
+      where: { id: session.sub },
+      data: {
+        name: input.name,
+        city: input.city,
+        state: input.state,
+        about: input.about,
+        ...(input.password
+          ? { passwordHash: await hash(input.password, 10) }
+          : {}),
+        accessibility: {
+          deleteMany: {},
+          create: input.accessibilityOffered.map((criterionId) => ({
+            criterionId,
+          })),
+        },
+      },
+      include: { accessibility: true },
+    });
+
+    const user = this.toCompanyUser(company);
+    return { user, token: await this.tokenFor(user) };
+  }
+
+  async deleteAccount(cookieHeader?: string) {
+    const session = await this.requireSession(cookieHeader);
+    if (session.role === "candidato") {
+      await this.prisma.candidate.delete({ where: { id: session.sub } });
+    } else {
+      await this.prisma.company.delete({ where: { id: session.sub } });
+    }
+    return { ok: true };
+  }
+
+  private async claimsFromToken(token: string): Promise<SessionClaims> {
+    let claims;
+    try {
+      claims = await readSession(token);
+    } catch {
+      claims = null;
+    }
+    if (!claims) {
+      throw new UnauthorizedException("Entre para continuar.");
+    }
+    return claims;
+  }
+
+  private async requireSession(cookieHeader?: string): Promise<SessionClaims> {
+    const token = readCookie(cookieHeader, SESSION_COOKIE);
+    if (!token) {
+      throw new UnauthorizedException("Entre para continuar.");
+    }
+    return this.claimsFromToken(token);
+  }
+
+  private async requireRole(
+    cookieHeader: string | undefined,
+    role: SessionRole,
+  ): Promise<SessionClaims> {
+    const session = await this.requireSession(cookieHeader);
+    if (session.role !== role) {
+      throw new ForbiddenException(
+        role === "candidato"
+          ? "Só contas de candidato editam este perfil."
+          : "Só contas de empresa editam este perfil.",
+      );
+    }
+    return session;
+  }
+
+  private candidateUpdateInput(body: unknown) {
+    const input = asRecord(body);
+    const name = required(input.name, "Informe o nome completo.", 3);
+    const phone = required(input.phone, "Informe um telefone com DDD.", 8);
+    const city = required(input.city, "Informe a cidade.", 2);
+    const about = required(input.about, "Conte um pouco sobre você.", 10);
+    const needs = criteriaOf(
+      input.needs,
+      "Selecione ao menos uma necessidade de acessibilidade.",
+    );
+    const password = text(input.password);
+    if (password && password.length < 8) {
+      throw new BadRequestException(
+        "A senha precisa ter pelo menos 8 caracteres.",
+      );
+    }
+    return {
+      name,
+      phone,
+      city,
+      about,
+      needs,
+      password: password || null,
+    };
+  }
+
+  private companyUpdateInput(body: unknown) {
+    const input = asRecord(body);
+    const name = required(input.name, "Informe o nome da empresa.", 3);
+    const city = required(input.city, "Informe a cidade.", 2);
+    const state = required(input.state, "Informe a UF.", 2).toUpperCase();
+    if (state.length !== 2) {
+      throw new BadRequestException("Use a sigla da UF.");
+    }
+    const about = required(
+      input.about,
+      "Descreva as adaptações que a empresa já oferece.",
+      16,
+    );
+    const accessibilityOffered = criteriaOf(
+      input.accessibilityOffered,
+      "Selecione ao menos uma adaptação oferecida.",
+    );
+    const password = text(input.password);
+    if (password && password.length < 8) {
+      throw new BadRequestException(
+        "A senha precisa ter pelo menos 8 caracteres.",
+      );
+    }
+    return {
+      name,
+      city,
+      state,
+      about,
+      accessibilityOffered,
+      password: password || null,
+    };
   }
 
   private async tokenFor(user: PublicUser) {

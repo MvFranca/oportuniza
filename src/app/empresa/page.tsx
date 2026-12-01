@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
+import { EditCompanyProfileForm } from "@/components/forms/edit-company-profile-form";
 import { FormCard } from "@/components/forms/form-card";
 import { PublishJobForm } from "@/components/forms/publish-job-form";
 import { CriteriaList } from "@/components/jobs/compatibility-badge";
 import { ProfileHero } from "@/components/profile/profile-hero";
-import { useAppData } from "@/components/providers/app-data-provider";
 import { useSession } from "@/components/providers/session-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
@@ -24,12 +24,13 @@ import {
   updateApplicationStatus as patchApplicationStatus,
   type ApplicationRecord,
 } from "@/lib/applications-client";
-import { listMyJobs } from "@/lib/jobs-client";
+import { deleteJob, listMyJobs } from "@/lib/jobs-client";
 import { getCriterionLabel } from "@/lib/workplace-accessibility";
 import { cn } from "@/lib/utils";
 import {
   APPLICATION_STATUS_LABELS,
   JOB_FIELD_AREA_LABELS,
+  type AccessibilityCriterionId,
   type ApplicationStatus,
   type Job,
   type JobFieldAreaId,
@@ -45,7 +46,6 @@ const STATUS_OPTIONS: ApplicationStatus[] = [
 
 export default function CompanyAreaPage() {
   const { user, ready: sessionReady } = useSession();
-  const { currentCompany } = useAppData();
   const [companyJobs, setCompanyJobs] = useState<Job[]>([]);
   const [companyApplications, setCompanyApplications] = useState<
     ApplicationRecord[]
@@ -54,6 +54,7 @@ export default function CompanyAreaPage() {
   const [loadingApps, setLoadingApps] = useState(true);
   const [jobsError, setJobsError] = useState<string | null>(null);
   const [appsError, setAppsError] = useState<string | null>(null);
+  const [deletingJobId, setDeletingJobId] = useState<string | null>(null);
 
   const refreshJobs = useCallback(async () => {
     setLoadingJobs(true);
@@ -113,7 +114,7 @@ export default function CompanyAreaPage() {
     );
   }
 
-  if (!currentCompany && user?.role !== "empresa") {
+  if (user?.role !== "empresa") {
     return (
       <main id="conteudo" className="mx-auto w-full max-w-3xl px-4 py-10">
         <h1 className="text-3xl font-bold tracking-tight">Área da empresa</h1>
@@ -132,11 +133,11 @@ export default function CompanyAreaPage() {
     );
   }
 
-  const companyName = currentCompany?.name ?? user?.name ?? "Empresa";
-  const companyPlace = currentCompany
-    ? `${currentCompany.city}, ${currentCompany.state}`
-    : null;
-  const accessibilityOffered = currentCompany?.accessibilityOffered ?? [];
+  const companyName = user.name;
+  const companyPlace =
+    user.city && user.state ? `${user.city}, ${user.state}` : null;
+  const accessibilityOffered =
+    (user.accessibilityOffered as AccessibilityCriterionId[]) ?? [];
   const defaultLocation = companyPlace ?? "";
 
   async function handleStatusChange(
@@ -157,16 +158,38 @@ export default function CompanyAreaPage() {
     }
   }
 
+  async function handleDeleteJob(job: Job) {
+    const confirmed = window.confirm(
+      `Excluir a vaga “${job.title}”? As candidaturas desta vaga também serão removidas.`,
+    );
+    if (!confirmed) return;
+    setDeletingJobId(job.id);
+    setJobsError(null);
+    try {
+      await deleteJob(job.id);
+      await refreshJobs();
+      await refreshApplications();
+    } catch (error) {
+      setJobsError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível excluir a vaga.",
+      );
+    } finally {
+      setDeletingJobId(null);
+    }
+  }
+
   return (
     <main id="conteudo" className="mx-auto w-full max-w-6xl px-4 py-10">
       <ProfileHero
         title={companyName}
         subtitle={companyPlace}
         about={
-          currentCompany?.about ??
+          user.about ??
           "Publique e edite vagas com as adaptações oferecidas e acompanhe as candidaturas."
         }
-        seed={currentCompany?.id ?? user?.id}
+        seed={user.id}
       />
 
       <section className="mt-10 grid gap-3">
@@ -243,6 +266,16 @@ export default function CompanyAreaPage() {
                         >
                           Ver anúncio
                         </Link>
+                        <button
+                          type="button"
+                          className="font-medium text-destructive underline underline-offset-4 disabled:opacity-50"
+                          disabled={deletingJobId === job.id}
+                          onClick={() => {
+                            void handleDeleteJob(job);
+                          }}
+                        >
+                          {deletingJobId === job.id ? "Excluindo…" : "Excluir"}
+                        </button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -367,6 +400,14 @@ export default function CompanyAreaPage() {
             }}
           />
         </FormCard>
+      </section>
+
+      <section className="mt-12 grid max-w-3xl gap-4">
+        <h2 className="text-2xl font-bold tracking-tight">Conta da empresa</h2>
+        <p className="text-muted-foreground">
+          Atualize os dados e as adaptações oferecidas ou exclua a conta.
+        </p>
+        <EditCompanyProfileForm key={user.id} />
       </section>
     </main>
   );

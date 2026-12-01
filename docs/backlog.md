@@ -130,7 +130,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: backend
 - Issue: #13
 - Entrega: exclusão de vagas e edição e exclusão dos perfis de candidato e de empresa. A edição da vaga começa no RF03.
-- Situação: parcial. `DELETE /vagas/:id` entregue; edição/exclusão de perfil ainda pendente.
+- Situação: entregue. `DELETE /vagas/:id` + UI; `PATCH /auth/candidato|empresa`; `DELETE /auth/conta` com confirmação na UI.
 
 ### RF10 Instruções em Libras
 
@@ -182,7 +182,7 @@ O protótipo Next.js já mostra várias telas, com dados no `localStorage`. Isso
 - Frente: backend
 - Issue: #18
 - Entrega: consentimento registrado no cadastro e regras de proteção dos dados pessoais documentadas.
-- Protótipo: os formulários coletam nome, e-mail e telefone sem registro de consentimento.
+- Situação: entregue. Cadastro grava `consentAt`; candidatura exige autorização LGPD; regras no [modelo-dados.md](modelo-dados.md).
 
 ### RNF05 Ambiente reprodutível
 

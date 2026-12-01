@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
+import { EditCandidateProfileForm } from "@/components/forms/edit-candidate-profile-form";
 import { ProfileHero } from "@/components/profile/profile-hero";
 import { useSession } from "@/components/providers/session-provider";
 import { Avatar } from "@/components/ui/avatar";
@@ -146,6 +147,15 @@ export default function ApplicationsPage() {
           </Table>
         </div>
       )}
+
+      <section className="mt-12 grid max-w-3xl gap-4">
+        <h2 className="text-2xl font-bold tracking-tight">Sua conta</h2>
+        <p className="text-muted-foreground">
+          Atualize seus dados e necessidades de acessibilidade ou exclua a
+          conta.
+        </p>
+        {user ? <EditCandidateProfileForm key={user.id} /> : null}
+      </section>
     </main>
   );
 }

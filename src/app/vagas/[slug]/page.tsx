@@ -11,7 +11,6 @@ import { FormCard } from "@/components/forms/form-card";
 import { CriteriaList } from "@/components/jobs/compatibility-badge";
 import { WorkplaceAccessibilityStatus } from "@/components/jobs/workplace-accessibility-status";
 import { ProfileHero } from "@/components/profile/profile-hero";
-import { useAppData } from "@/components/providers/app-data-provider";
 import { useSession } from "@/components/providers/session-provider";
 import { Avatar } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
@@ -28,15 +27,17 @@ import {
   CONTRACT_LABELS,
   JOB_FIELD_AREA_LABELS,
   MODALITY_LABELS,
+  type AccessibilityCriterionId,
   type Job,
   type JobFieldAreaId,
 } from "@/types/domain";
 
 export default function JobDetailPage() {
   const params = useParams<{ slug: string }>();
-  const { candidate } = useAppData();
   const { user } = useSession();
   const isCompanyViewer = user?.role === "empresa";
+  const candidateNeeds =
+    (user?.needs as AccessibilityCriterionId[] | undefined) ?? [];
   const [job, setJob] = useState<Job | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -116,7 +117,7 @@ export default function JobDetailPage() {
   }
 
   const company = job.company;
-  const score = calculateCompatibility(job.criteria, candidate.needs);
+  const score = calculateCompatibility(job.criteria, candidateNeeds);
   const workplace = getWorkplaceAccessibility(job);
   const { local, other } = splitJobCriteria(job.criteria);
   const companyAdaptationLabels = (company?.accessibilityOffered ?? []).map(
@@ -287,14 +288,16 @@ export default function JobDetailPage() {
               <section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
                 <div className="flex items-center gap-3">
                   <Avatar
-                    name={candidate.name}
-                    seed={candidate.id}
+                    name={user?.name ?? "Candidato"}
+                    seed={user?.id}
                     size="md"
                     decorative
                   />
                   <div className="min-w-0">
                     <p className="text-sm text-muted-foreground">Seu perfil</p>
-                    <p className="truncate font-semibold">{candidate.name}</p>
+                    <p className="truncate font-semibold">
+                      {user?.name ?? "Candidato"}
+                    </p>
                   </div>
                 </div>
                 <p className="mt-4 text-sm text-muted-foreground">
@@ -305,13 +308,16 @@ export default function JobDetailPage() {
                 </p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Necessidades:{" "}
-                  {candidate.needs
-                    .map(
-                      (id) =>
-                        ACCESSIBILITY_CRITERIA.find((item) => item.id === id)
-                          ?.label,
-                    )
-                    .join(", ")}
+                  {candidateNeeds.length === 0
+                    ? "nenhuma informada"
+                    : candidateNeeds
+                        .map(
+                          (id) =>
+                            ACCESSIBILITY_CRITERIA.find(
+                              (item) => item.id === id,
+                            )?.label,
+                        )
+                        .join(", ")}
                   .
                 </p>
               </section>
